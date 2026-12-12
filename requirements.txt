@@ -13,15 +13,15 @@ dnspython==2.9.2
 feedparser==6.0.14
 feedparser-sgmllib==2.1.0
 frozenlist==1.8.0
-http-ece==1.2.1
-idna==3.21
+http-ece==1.2.2
+idna==3.22
 multidict==7.2.1
 propcache==0.5.4
 py-vapid==1.9.6
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
 pydantic==2.14.4
 pydantic-core==2.50.5
-pymongo==4.20.2
+pymongo==4.20.3
 pywebpush==2.5.0
 requests==2.34.2
 typing-extensions==4.16.0
