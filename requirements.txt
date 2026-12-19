@@ -13,9 +13,9 @@ dnspython==2.9.2
 feedparser==6.0.14
 feedparser-sgmllib==2.1.0
 frozenlist==1.8.0
-http-ece==1.2.2
+http-ece==1.2.3
 idna==3.22
-multidict==7.2.1
+multidict==7.3.0
 propcache==0.5.4
 py-vapid==1.9.6
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
@@ -26,5 +26,5 @@ pywebpush==2.5.0
 requests==2.34.2
 typing-extensions==4.16.0
 typing-inspection==0.4.5
-urllib3==2.8.0
+urllib3==2.8.1
 yarl==1.25.1
