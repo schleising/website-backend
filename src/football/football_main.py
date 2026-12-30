@@ -1,10 +1,10 @@
-from collections.abc import Callable
-from datetime import datetime, timezone
-from threading import Event
 import logging
+from collections.abc import Callable
+from datetime import UTC, datetime
+from threading import Event
 
 from task_scheduler import TaskScheduler
-from utils.network_utils import DailyApiRetryScheduler, FOOTBALL_API_MIN_INTERVAL
+from utils.network_utils import FOOTBALL_API_MIN_INTERVAL, DailyApiRetryScheduler
 from utils.periodic import periodic_updates_enabled
 
 from . import Football
@@ -33,7 +33,7 @@ def schedule_football_bootstrap(
     scheduler: TaskScheduler,
     football: Football,
 ) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     bootstrap_tasks = [
         football.get_table,
         football.get_season_matches,

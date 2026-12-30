@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from task_scheduler.task_scheduler import TaskScheduler
 
@@ -15,7 +15,7 @@ def _other_task_callback() -> None:
 class TestScheduleEarlierTask(unittest.TestCase):
     def setUp(self) -> None:
         self.scheduler = TaskScheduler()
-        self.now = datetime.now(timezone.utc)
+        self.now = datetime.now(UTC)
         self.callback = _task_callback
 
     def test_adds_when_no_existing_task(self) -> None:
@@ -70,7 +70,7 @@ class TestPeriodicRequeue(unittest.TestCase):
         def periodic() -> None:
             calls.append(1)
 
-        start = datetime.now(timezone.utc) - timedelta(seconds=1)
+        start = datetime.now(UTC) - timedelta(seconds=1)
         scheduler.schedule_task(start, periodic, timedelta(milliseconds=50))
 
         import time

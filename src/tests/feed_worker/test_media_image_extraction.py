@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from feeds.feed_entry_media import extract_largest_media_image_url
 import unittest
 
+from feeds.feed_entry_media import extract_largest_media_image_url
 
 SOURCE_URL = "https://example.com/feed.xml"
 

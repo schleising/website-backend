@@ -1,31 +1,30 @@
-from datetime import datetime, timedelta, timezone
 import logging
+from datetime import UTC, datetime, timedelta
+from enum import Enum
 from threading import Event
 from zoneinfo import ZoneInfo
-from enum import Enum
-
 
 import requests
 
-from task_scheduler import TaskScheduler
 from system_push import send_system_push
+from task_scheduler import TaskScheduler
 from utils.periodic import periodic_updates_enabled
 
 from . import (
+    CLOUDFLARE_DNS_UPDATE_URL,
+    CLOUDFLARE_HEADERS,
+    DNS_INFO_COLLECTION,
     SYNOLOGY_API_BASE_URL,
     SYNOLOGY_AUTH_API,
-    SYNOLOGY_AUTH_URL,
-    SYNOLOGY_AUTH_VERSION,
     SYNOLOGY_AUTH_LOGIN_METHOD,
     SYNOLOGY_AUTH_LOGOUT_METHOD,
+    SYNOLOGY_AUTH_URL,
+    SYNOLOGY_AUTH_VERSION,
     SYNOLOGY_GET_EXTERNAL_IP_API,
+    SYNOLOGY_GET_EXTERNAL_IP_METHOD,
     SYNOLOGY_GET_EXTERNAL_IP_URL,
     SYNOLOGY_GET_EXTERNAL_IP_VERSION,
-    SYNOLOGY_GET_EXTERNAL_IP_METHOD,
-    CLOUDFLARE_HEADERS,
-    CLOUDFLARE_DNS_UPDATE_URL,
     dyn_dns_details,
-    DNS_INFO_COLLECTION,
 )
 
 
@@ -45,7 +44,7 @@ class DynDns:
 
         # Check the external IP every 5 minutes and update DNS when it has changed
         self.scheduler.schedule_task(
-            datetime.now(timezone.utc), self.update_dns, timedelta(minutes=5)
+            datetime.now(UTC), self.update_dns, timedelta(minutes=5)
         )
 
     def get_external_ip(self) -> str:
@@ -225,11 +224,10 @@ class DynDns:
         if response.status_code == 200:
             logging.info(f"DNS record updated successfully to {new_external_ip}.")
             return True
-        else:
-            logging.error(
-                f"Failed to update the DNS record. Status code: {response.status_code}"
-            )
-            return False
+        logging.error(
+            f"Failed to update the DNS record. Status code: {response.status_code}"
+        )
+        return False
 
     def update_dns(self) -> None:
         # Check whether the dyn dns details are set

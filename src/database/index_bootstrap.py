@@ -8,7 +8,6 @@ from pymongo.errors import OperationFailure
 
 from .database import BackendDatabase
 
-
 SEASON_MATCH_PATTERN = re.compile(r"^pl_matches_\d{4}_\d{4}$")
 SEASON_TABLE_PATTERN = re.compile(r"^pl_table_\d{4}_\d{4}$")
 WC_MATCH_PATTERN = re.compile(r"^wc_matches_\d{4}$")
@@ -30,11 +29,8 @@ def _index_matches(
         return False
     if existing_partial != partial_filter_expression:
         return False
-    if unique and not existing_unique:
-        return False
-
     # A unique index satisfies a non-unique ensure on the same keys.
-    return True
+    return not (unique and not existing_unique)
 
 
 def _keys_match(index_meta: dict[str, Any], keys: list[tuple[str, int]]) -> bool:
@@ -79,11 +75,19 @@ def _ensure_index(
 
         if partial_filter_expression != existing_partial:
             logging.info(
-                f"Index {collection.full_name}.{index_name} matches keys {keys} but partialFilterExpression differs; requested ensure skipped"
+                "Index %s.%s matches keys %s but partialFilterExpression differs; "
+                "requested ensure skipped",
+                collection.full_name,
+                index_name,
+                keys,
             )
         elif unique and not existing_unique:
             logging.warning(
-                f"Index {collection.full_name}.{index_name} matches keys {keys} but is not unique; requested unique index ensure skipped"
+                "Index %s.%s matches keys %s but is not unique; requested unique "
+                "index ensure skipped",
+                collection.full_name,
+                index_name,
+                keys,
             )
 
         return

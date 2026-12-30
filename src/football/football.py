@@ -1,37 +1,14 @@
-from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
-from enum import Enum, auto
 import logging
+from dataclasses import dataclass
+from datetime import UTC, datetime, time, timedelta
+from enum import Enum, auto
 from zoneinfo import ZoneInfo
-import json
 
-from pydantic import BaseModel, ValidationError
-
+from pydantic import ValidationError
 from pymongo import ASCENDING
 from pymongo.operations import UpdateOne
 
-from . import (
-    requests_session,
-    pl_match_collection,
-    pl_table_collection,
-    live_pl_table_collection,
-)
-from .pl_season import (
-    CURRENT_PL_STANDINGS_CLAMP_DATE,
-    current_pl_match_window,
-)
-
-from .models import (
-    Table,
-    LiveTableItem,
-    FormItem,
-    Matches,
-    Match,
-    MatchStatus,
-)
-
 from task_scheduler import TaskScheduler
-
 from utils.network_utils import (
     FOOTBALL_API_MIN_INTERVAL,
     DailyApiRetryScheduler,
@@ -40,9 +17,26 @@ from utils.network_utils import (
     get_request,
 )
 
+from . import (
+    live_pl_table_collection,
+    pl_match_collection,
+    pl_table_collection,
+    requests_session,
+)
 from .match_stabilize import stabilize_match_update
+from .models import (
+    FormItem,
+    LiveTableItem,
+    Match,
+    Matches,
+    MatchStatus,
+    Table,
+)
+from .pl_season import (
+    CURRENT_PL_STANDINGS_CLAMP_DATE,
+    current_pl_match_window,
+)
 from .push_notifications import (
-    FOOTBALL_WEBAPP_ORIGIN,
     compare_match_states_and_notify,
     send_push_notification,
 )
@@ -65,15 +59,13 @@ class TableUpdate:
     def played(self) -> int:
         if self.match_status.has_started:
             return 1
-        else:
-            return 0
+        return 0
 
     @property
     def goal_difference(self) -> int:
         if self.match_status.has_started:
             return self.goals_for - self.goals_against
-        else:
-            return 0
+        return 0
 
     @property
     def team_status(self) -> TeamStatus:
@@ -82,12 +74,10 @@ class TableUpdate:
 
             if gd == 0:
                 return TeamStatus.drawing
-            elif gd > 0:
+            if gd > 0:
                 return TeamStatus.winning
-            else:
-                return TeamStatus.losing
-        else:
-            return TeamStatus.drawing
+            return TeamStatus.losing
+        return TeamStatus.drawing
 
     @property
     def won(self) -> int:
@@ -149,18 +139,18 @@ class Football:
         self._live_poll_period = LivePollPeriodTracker("PL")
 
         # Get the current date and time
-        current_date_utc = datetime.now(timezone.utc).date()
-        current_time_utc = datetime.now(timezone.utc).time()
+        current_date_utc = datetime.now(UTC).date()
+        current_time_utc = datetime.now(UTC).time()
 
         if current_time_utc < time(hour=1):
             # If it is before 1am today, set the update time to 1am today, both UTC
             next_match_update_time = datetime(
-                current_date_utc.year, current_date_utc.month, current_date_utc.day, 1
+                current_date_utc.year, current_date_utc.month, current_date_utc.day, 1, tzinfo=UTC
             )
         else:
             # Otherwise set it to 1am tomorrow
             next_match_update_time = datetime(
-                current_date_utc.year, current_date_utc.month, current_date_utc.day, 1
+                current_date_utc.year, current_date_utc.month, current_date_utc.day, 1, tzinfo=UTC
             ) + timedelta(days=1)
 
         # Schedule the update of all matches
@@ -196,20 +186,27 @@ class Football:
 
     def get_todays_matches(self) -> None:
         matches = self.get_matches_between_dates(
-            datetime.now(timezone.utc), datetime.now(timezone.utc)
+            datetime.now(UTC), datetime.now(UTC)
         )
 
         if matches is None:
             logging.warning("Live match update failed; next poll at normal interval")
             self.update_live_table(None)
-            next_poll_at = datetime.now(timezone.utc) + UPDATE_DELTA
+            next_poll_at = datetime.now(UTC) + UPDATE_DELTA
             self.scheduler.schedule_earlier_task(next_poll_at, self.get_todays_matches)
             return
 
         for match in matches:
-                logging.debug(
-                    f'{match.home_team.short_name:14} {match.score.full_time.home if match.score.full_time.home is not None else "-":>2} {match.score.full_time.away if match.score.full_time.away is not None else "-":>2} {match.away_team.short_name:14} {match.status}'
-                )
+            home_score = (
+                match.score.full_time.home if match.score.full_time.home is not None else "-"
+            )
+            away_score = (
+                match.score.full_time.away if match.score.full_time.away is not None else "-"
+            )
+            logging.debug(
+                f"{match.home_team.short_name:14} {home_score:>2} {away_score:>2} "
+                f"{match.away_team.short_name:14} {match.status}"
+            )
 
         self.update_live_table(matches)
 
@@ -241,8 +238,8 @@ class Football:
         match_list: list[Match] = []
 
         # Ensure times are in UTC and add one day to the end time as it is not inclusive
-        from_date = from_date.astimezone(timezone.utc)
-        to_date = to_date.astimezone(timezone.utc)
+        from_date = from_date.astimezone(UTC)
+        to_date = to_date.astimezone(UTC)
 
         response = get_request(
             f"https://api.football-data.org/v4/competitions/PL/matches?dateFrom={from_date.date()}&dateTo={to_date.date()}",
@@ -259,7 +256,7 @@ class Football:
                 logging.error(e.json(indent=2))
                 return None
 
-            match_list = [match for match in matches.matches]
+            match_list = list(matches.matches)
 
             # If a match utc time is midnight, set it to 3pm in the Europe/London timezone
             for match in match_list:
@@ -272,7 +269,7 @@ class Football:
                         match.utc_date.day,
                         15,
                         tzinfo=ZoneInfo("Europe/London"),
-                    ).astimezone(timezone.utc)
+                    ).astimezone(UTC)
 
                     # Log the change
                     logging.debug(f"Match Time Changed: {match.utc_date}")
@@ -314,7 +311,7 @@ class Football:
 
                 try:
                     pl_match_collection.bulk_write(operations)
-                except:
+                except Exception:
                     logging.error("Failed to Write Matches to DB")
 
                 logging.debug("Matches Added")
@@ -338,7 +335,7 @@ class Football:
         if in_play:
             logging.debug("At least one match is in play")
 
-            next_poll_at = datetime.now(timezone.utc) + UPDATE_DELTA
+            next_poll_at = datetime.now(UTC) + UPDATE_DELTA
             self._live_poll_period.update(
                 in_play=True,
                 upcoming=upcoming,
@@ -360,11 +357,11 @@ class Football:
                 match.utc_date
                 for match in todays_matches
                 if match.utc_date
-                > datetime.now(timezone.utc) - timedelta(minutes=100)
+                > datetime.now(UTC) - timedelta(minutes=100)
             )
 
-            if next_match_utc < datetime.now(timezone.utc):
-                next_match_utc = datetime.now(timezone.utc) + UPDATE_DELTA
+            if next_match_utc < datetime.now(UTC):
+                next_match_utc = datetime.now(UTC) + UPDATE_DELTA
 
             logging.debug(f"Next match time {next_match_utc}")
 
@@ -386,11 +383,8 @@ class Football:
         logging.debug("Getting Table")
 
         # Before kickoff, clamp standings date= to the season open matchday
-        today = datetime.now(timezone.utc).date()
-        if today < CURRENT_PL_STANDINGS_CLAMP_DATE:
-            table_date = CURRENT_PL_STANDINGS_CLAMP_DATE
-        else:
-            table_date = today
+        today = datetime.now(UTC).date()
+        table_date = CURRENT_PL_STANDINGS_CLAMP_DATE if today < CURRENT_PL_STANDINGS_CLAMP_DATE else today
 
         response = get_request(
             f"https://api.football-data.org/v4/competitions/PL/standings/?date={table_date}",
@@ -427,7 +421,7 @@ class Football:
                     for table_entry in table.standings[0].table
                 ]
                 pl_table_collection.bulk_write(operations)
-            except:
+            except Exception:
                 logging.error("Failed to Write Table to DB")
             else:
                 logging.debug("Table Written")
@@ -574,7 +568,7 @@ class Football:
 
             # Calculate the new positions (points → GD → GF → name). With all
             # teams level this yields a stable alphabetical start-of-day order.
-            table_list = [table_item for table_item in table_dict.values()]
+            table_list = list(table_dict.values())
             table_list = self.update_live_positions(table_list)
 
             # Write the updated table to the DB
@@ -591,7 +585,7 @@ class Football:
                         for table_entry in table_list
                     ]
                     live_pl_table_collection.bulk_write(operations)
-                except:
+                except Exception:
                     logging.error("Failed to Write Live Table to DB")
                 else:
                     logging.debug("Live Table Written")

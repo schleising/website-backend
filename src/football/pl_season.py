@@ -6,7 +6,7 @@ Next rollover: edit ``CURRENT_PL_SEASON`` and ``CURRENT_PL_STANDINGS_CLAMP_DATE`
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 # Live Premier League season key (YYYY_YYYY).
 CURRENT_PL_SEASON = "2026_2027"
@@ -34,4 +34,4 @@ def current_pl_match_window() -> tuple[datetime, datetime]:
     start_year_str, end_year_str = CURRENT_PL_SEASON.split("_", 1)
     start_year = int(start_year_str)
     end_year = int(end_year_str)
-    return datetime(start_year, 7, 1), datetime(end_year, 6, 30)
+    return datetime(start_year, 7, 1, tzinfo=UTC), datetime(end_year, 6, 30, tzinfo=UTC)

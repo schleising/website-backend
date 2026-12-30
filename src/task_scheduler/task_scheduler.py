@@ -1,8 +1,8 @@
-from threading import Event
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Callable
 import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from threading import Event
 
 # Wake at least this often so a signal is noticed while the next task is far away.
 _MAX_SLEEP_SECONDS = 1.0
@@ -20,15 +20,15 @@ class TaskScheduler:
 
     @staticmethod
     def _utc_task_time(time: datetime) -> datetime:
-        utc_time = time.astimezone(timezone.utc)
-        if utc_time < datetime.now(timezone.utc):
-            utc_time = datetime.now(timezone.utc)
+        utc_time = time.astimezone(UTC)
+        if utc_time < datetime.now(UTC):
+            utc_time = datetime.now(UTC)
         return utc_time
 
     def schedule_task(self, time: datetime, function: Callable, interval: timedelta | None = None) -> bool:
         utc_time = self._utc_task_time(time)
         self.task_list.append(Task(utc_time, function, interval))
-        logging.debug(f'Task added')
+        logging.debug('Task added')
         return True
 
     def schedule_earlier_task(
@@ -65,7 +65,7 @@ class TaskScheduler:
         for task in list(self.task_list):
 
             # If the task time is in the past it is runnable
-            if task.time < datetime.now(timezone.utc):
+            if task.time < datetime.now(UTC):
 
                 runnable_tasks.append(task)
                 self.task_list.remove(task)
@@ -85,7 +85,7 @@ class TaskScheduler:
         if len(self.task_list) == 0:
             return _MAX_SLEEP_SECONDS
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         next_time = min(task.time for task in self.task_list)
         remaining = (next_time - now).total_seconds()
         if remaining <= 0:

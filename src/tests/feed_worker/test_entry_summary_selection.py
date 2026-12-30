@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from typing import Any, cast
 import unittest
+from typing import Any, cast
 
 from feeds.feeds import Feeds
 from task_scheduler import TaskScheduler
-
 
 SOURCE_URL = "https://example.com/feed.xml"
 

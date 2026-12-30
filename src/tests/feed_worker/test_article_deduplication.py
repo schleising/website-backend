@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any, cast
 import unittest
+from datetime import UTC, datetime
+from typing import Any, cast
 
 from bson import ObjectId
 
 import feeds.feeds as feeds_module
 from feeds.feeds import Feeds, normalize_article_identity_url
 from task_scheduler import TaskScheduler
-
 
 SOURCE_URL = "https://example.com/feed.xml"
 
@@ -144,7 +143,7 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
         self.assertEqual(len(self.fake_articles_collection.docs), 1)
 
         self.fake_articles_collection.docs[0]["is_deleted"] = True
-        self.fake_articles_collection.docs[0]["deleted_at"] = datetime.now(timezone.utc)
+        self.fake_articles_collection.docs[0]["deleted_at"] = datetime.now(UTC)
 
         corrected = self.worker._parse_feed_entry(
             SOURCE_URL,

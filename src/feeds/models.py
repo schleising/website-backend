@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from bson import ObjectId
 from pydantic import BaseModel, ConfigDict, Field
@@ -29,8 +29,8 @@ class FeedSourceDocument(MongoDocumentModel):
     next_retry_at: datetime | None = None
     force_refresh_requested_at: datetime | None = None
     updates_disabled: bool = False
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class FeedArticleDocument(MongoDocumentModel):
@@ -47,6 +47,6 @@ class FeedArticleDocument(MongoDocumentModel):
     summary_html: str | None = None
     media_image_url: str | None = None
     published_at: datetime | None = None
-    fetched_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    fetched_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     is_deleted: bool = False
     deleted_at: datetime | None = None

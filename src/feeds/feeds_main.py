@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from threading import Event
 import logging
+from threading import Event
 
 from task_scheduler import TaskScheduler
 from utils.periodic import periodic_updates_enabled

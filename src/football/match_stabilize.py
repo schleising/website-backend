@@ -88,12 +88,11 @@ def _merge_injury_time(
         return incoming.injury_time
     if incoming.injury_time is not None:
         return incoming.injury_time
-    if status in (MatchStatus.in_play, MatchStatus.suspended):
-        if (
-            previous.minute in _INJURY_TIME_ANCHOR_MINUTES
-            and (incoming.minute is None or incoming.minute == previous.minute)
-        ):
-            return previous.injury_time
+    if status in (MatchStatus.in_play, MatchStatus.suspended) and (
+        previous.minute in _INJURY_TIME_ANCHOR_MINUTES
+        and (incoming.minute is None or incoming.minute == previous.minute)
+    ):
+        return previous.injury_time
     return incoming.injury_time
 
 

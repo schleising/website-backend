@@ -1,14 +1,14 @@
-from concurrent.futures import ThreadPoolExecutor, wait, FIRST_EXCEPTION, Future
+import logging
+from concurrent.futures import FIRST_EXCEPTION, Future, ThreadPoolExecutor, wait
+from signal import SIGINT, SIGTERM, Signals, signal
 from threading import Event
 from time import sleep
-from signal import signal, SIGTERM, SIGINT, Signals
 from types import FrameType
-import logging
 
-from football import football_loop
+from database.index_bootstrap import ensure_backend_indexes
 from dyn_dns import dyn_dns_loop
 from feeds.feeds_main import feeds_loop
-from database.index_bootstrap import ensure_backend_indexes
+from football import football_loop
 from utils.periodic import periodic_updates_enabled
 
 

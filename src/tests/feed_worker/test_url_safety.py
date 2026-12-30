@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import importlib.util
 import ipaddress
-from pathlib import Path
 import socket
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 BACKEND_SRC = Path(__file__).resolve().parents[2]

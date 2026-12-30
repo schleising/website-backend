@@ -3,9 +3,9 @@ from __future__ import annotations
 import logging
 import os
 from collections.abc import Sequence
-from datetime import date, datetime, timedelta, timezone
-from typing import TypeVar
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import TypeVar
 from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
@@ -38,8 +38,8 @@ from .push_notifications import (
 
 WC_EDITION = "2026"
 WC_API_BASE = "https://api.football-data.org/v4/competitions/WC"
-WC_TOURNAMENT_START = datetime(2026, 6, 11, tzinfo=timezone.utc)
-WC_TOURNAMENT_END = datetime(2026, 7, 19, 23, 59, 59, tzinfo=timezone.utc)
+WC_TOURNAMENT_START = datetime(2026, 6, 11, tzinfo=UTC)
+WC_TOURNAMENT_END = datetime(2026, 7, 19, 23, 59, 59, tzinfo=UTC)
 WC_GROUP_STAGE = "GROUP_STAGE"
 WC_UPDATE_DELTA = FOOTBALL_API_MIN_INTERVAL
 WC_TOURNAMENT_TZ = ZoneInfo("America/Los_Angeles")
@@ -48,7 +48,7 @@ WC_LIVE_MATCH_WINDOW = timedelta(hours=3, minutes=30)
 
 
 def _wc_tournament_today(*, now: datetime | None = None) -> date:
-    current = now or datetime.now(timezone.utc)
+    current = now or datetime.now(UTC)
     return current.astimezone(WC_TOURNAMENT_TZ).date()
 
 
@@ -56,7 +56,7 @@ def _match_on_wc_tournament_day(match: Match, day: date | None = None) -> bool:
     tournament_day = day or _wc_tournament_today()
     kickoff = match.utc_date
     if kickoff.tzinfo is None:
-        kickoff = kickoff.replace(tzinfo=timezone.utc)
+        kickoff = kickoff.replace(tzinfo=UTC)
     return kickoff.astimezone(WC_TOURNAMENT_TZ).date() == tournament_day
 
 
@@ -67,7 +67,7 @@ def _wc_tournament_day_bounds(day: date | None = None) -> tuple[datetime, dateti
         tournament_day.month,
         tournament_day.day,
         tzinfo=WC_TOURNAMENT_TZ,
-    ).astimezone(timezone.utc)
+    ).astimezone(UTC)
     next_day_start = day_start + timedelta(days=1)
     return day_start, next_day_start - timedelta(microseconds=1)
 
@@ -79,7 +79,7 @@ def _wc_tournament_day_api_dates(day: date | None = None) -> tuple[date, date]:
 
 
 def _next_wc_tournament_midnight_utc(*, now: datetime | None = None) -> datetime:
-    current = now or datetime.now(timezone.utc)
+    current = now or datetime.now(UTC)
     local_now = current.astimezone(WC_TOURNAMENT_TZ)
     next_midnight_local = datetime(
         local_now.year,
@@ -87,7 +87,7 @@ def _next_wc_tournament_midnight_utc(*, now: datetime | None = None) -> datetime
         local_now.day,
         tzinfo=WC_TOURNAMENT_TZ,
     ) + timedelta(days=1)
-    return next_midnight_local.astimezone(timezone.utc)
+    return next_midnight_local.astimezone(UTC)
 
 
 def _next_daily_get_todays_matches_utc(*, now: datetime | None = None) -> datetime:
@@ -109,7 +109,7 @@ def _match_in_live_window(match: Match, now: datetime) -> bool:
 
     kickoff = match.utc_date
     if kickoff.tzinfo is None:
-        kickoff = kickoff.replace(tzinfo=timezone.utc)
+        kickoff = kickoff.replace(tzinfo=UTC)
     if kickoff > now:
         return False
     return now - kickoff < WC_LIVE_MATCH_WINDOW
@@ -456,7 +456,7 @@ class WorldCup:
         return False
 
     def get_todays_matches(self) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         tournament_today = _wc_tournament_today(now=now)
         tournament_start = WC_TOURNAMENT_START.astimezone(WC_TOURNAMENT_TZ).date()
         tournament_end = WC_TOURNAMENT_END.astimezone(WC_TOURNAMENT_TZ).date()
@@ -480,7 +480,7 @@ class WorldCup:
         if response is None:
             logging.warning("Live World Cup match update failed; next poll at normal interval")
             self.update_live_standings(None)
-            next_poll_at = datetime.now(timezone.utc) + WC_UPDATE_DELTA
+            next_poll_at = datetime.now(UTC) + WC_UPDATE_DELTA
             self.scheduler.schedule_earlier_task(next_poll_at, self.get_todays_matches)
             return
 
@@ -490,7 +490,7 @@ class WorldCup:
             logging.error("Failed to parse today's World Cup matches: %s", error)
             logging.warning("Live World Cup match update failed; next poll at normal interval")
             self.update_live_standings(None)
-            next_poll_at = datetime.now(timezone.utc) + WC_UPDATE_DELTA
+            next_poll_at = datetime.now(UTC) + WC_UPDATE_DELTA
             self.scheduler.schedule_earlier_task(next_poll_at, self.get_todays_matches)
             return
 
@@ -719,7 +719,7 @@ class WorldCup:
         )
 
     def schedule_live_updates(self, matches: list[Match]) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         in_play = any(
             match.status
             in [
@@ -761,18 +761,18 @@ class WorldCup:
 
             if len(todays_matches) == 0:
                 logging.debug("No more World Cup matches today")
-                self._schedule_next_tournament_poll(datetime.now(timezone.utc))
+                self._schedule_next_tournament_poll(datetime.now(UTC))
                 return
 
             next_match_utc = min(
                 match.utc_date
                 for match in todays_matches
                 if match.utc_date
-                > datetime.now(timezone.utc) - timedelta(minutes=100)
+                > datetime.now(UTC) - timedelta(minutes=100)
             )
 
-            if next_match_utc < datetime.now(timezone.utc):
-                next_match_utc = datetime.now(timezone.utc) + WC_UPDATE_DELTA
+            if next_match_utc < datetime.now(UTC):
+                next_match_utc = datetime.now(UTC) + WC_UPDATE_DELTA
 
             logging.debug("Next World Cup match time %s", next_match_utc)
             self._live_poll_period.update(
@@ -788,4 +788,4 @@ class WorldCup:
             return
 
         logging.debug("No more World Cup matches today")
-        self._schedule_next_tournament_poll(datetime.now(timezone.utc))
+        self._schedule_next_tournament_poll(datetime.now(UTC))

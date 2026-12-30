@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from feeds.feeds import extract_meta_image_url, parse_retry_after_seconds
 import unittest
 
+from feeds.feeds import extract_meta_image_url, parse_retry_after_seconds
 
 ARTICLE_URL = "https://example.com/news/story"
 

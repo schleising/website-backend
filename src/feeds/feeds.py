@@ -1,36 +1,32 @@
 from __future__ import annotations
 
-from collections import Counter, deque
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
-from html import unescape
 import hashlib
 import logging
 import os
 import re
+from collections import Counter, deque
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
+from html import unescape
 from threading import Lock, Thread
 from time import mktime, monotonic, sleep
 from typing import Any
 from urllib.parse import urljoin, urlparse, urlunparse
 
 import feedparser
-from bson import ObjectId
-from pymongo.errors import AutoReconnect, DuplicateKeyError, NetworkTimeout, ServerSelectionTimeoutError
 import requests
+from bson import ObjectId
+from pymongo.errors import (
+    AutoReconnect,
+    DuplicateKeyError,
+    NetworkTimeout,
+    ServerSelectionTimeoutError,
+)
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from task_scheduler import TaskScheduler
 
-from .feed_entry_media import extract_largest_media_image_url
-from .feed_refresh_policy import (
-    MIN_REFRESH_INTERVAL,
-    MAX_REFRESH_INTERVAL,
-    resolve_source_refresh_interval,
-    source_needs_fetch,
-)
-from .feed_summary_images import extract_first_summary_image_url, strip_duplicate_summary_image
-from .url_safety import explain_public_http_url_block, is_public_http_url
+from task_scheduler import TaskScheduler
 
 from . import (
     FEED_ARTICLES_COLLECTION,
@@ -38,7 +34,19 @@ from . import (
     USER_ARTICLE_STATES_COLLECTION,
     USER_FEED_SUBSCRIPTIONS_COLLECTION,
 )
+from .feed_entry_media import extract_largest_media_image_url
+from .feed_refresh_policy import (
+    MAX_REFRESH_INTERVAL,
+    MIN_REFRESH_INTERVAL,
+    resolve_source_refresh_interval,
+    source_needs_fetch,
+)
+from .feed_summary_images import (
+    extract_first_summary_image_url,
+    strip_duplicate_summary_image,
+)
 from .models import FeedArticleDocument
+from .url_safety import explain_public_http_url_block, is_public_http_url
 
 
 def _read_env_positive_int(name: str, default: int, minimum: int = 1) -> int:
@@ -206,7 +214,7 @@ class Feeds:
         self._article_image_scrape_thread: Thread | None = None
         self._article_image_scrape_lock = Lock()
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         self.scheduler.schedule_task(now, self.run_cycle, CYCLE_INTERVAL)
         self.scheduler.schedule_task(now, self.run_retention, RETENTION_INTERVAL)
 
@@ -703,15 +711,16 @@ class Feeds:
         if len(normalized_feed_ids) == 0:
             return []
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         cursor = FEED_SOURCES_COLLECTION.find({"_id": {"$in": normalized_feed_ids}})
 
-        sources: list[dict[str, Any]] = []
-        for source in cursor:
-            if source_needs_fetch(source, now, FETCH_INTERVAL, MAX_SCHEDULE_LAG):
-                sources.append(source)
+        sources: list[dict[str, Any]] = [
+            source
+            for source in cursor
+            if source_needs_fetch(source, now, FETCH_INTERVAL, MAX_SCHEDULE_LAG)
+        ]
 
-        earliest = datetime.min.replace(tzinfo=timezone.utc)
+        earliest = datetime.min.replace(tzinfo=UTC)
         sources.sort(
             key=lambda source: (
                 coerce_utc_datetime(source.get("next_refresh_at"))
@@ -778,7 +787,7 @@ class Feeds:
             or source_url
         )
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         refresh_interval = self._resolve_refresh_interval(source_doc)
 
         if response.status_code == 304:
@@ -897,7 +906,7 @@ class Feeds:
         if FEED_SOURCES_COLLECTION is None:
             return
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         refresh_interval = self._resolve_refresh_interval(source_doc)
         next_refresh_at = self._compute_next_refresh_at(
             source_id,
@@ -989,7 +998,7 @@ class Feeds:
         if FEED_ARTICLES_COLLECTION is None:
             return None
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         dedupe_owner_doc = FEED_ARTICLES_COLLECTION.find_one(
             {
                 "feed_id": feed_id,
@@ -1170,7 +1179,7 @@ class Feeds:
         ):
             return
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         soft_cutoff = now - SOFT_DELETE_AFTER
         hard_cutoff = now - HARD_DELETE_AFTER
 
@@ -1242,7 +1251,7 @@ def parse_entry_published_at(entry: dict[str, Any]) -> datetime | None:
 
         try:
             epoch = mktime(parsed_value)
-            return datetime.fromtimestamp(epoch, tz=timezone.utc)
+            return datetime.fromtimestamp(epoch, tz=UTC)
         except (TypeError, ValueError, OverflowError):
             continue
 
@@ -1288,7 +1297,7 @@ def parse_retry_after_seconds(value: Any) -> float | None:
     if retry_after_utc is None:
         return None
 
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     delta_seconds = (retry_after_utc - now_utc).total_seconds()
     return max(0.0, delta_seconds)
 
@@ -1849,9 +1858,9 @@ def coerce_utc_datetime(value: Any) -> datetime | None:
         return None
 
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
+        return value.replace(tzinfo=UTC)
 
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 def build_feed_user_map() -> dict[ObjectId, set[str]]:

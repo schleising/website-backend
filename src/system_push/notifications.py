@@ -34,7 +34,7 @@ def send_system_push(
     subscriptions = system_push_subscriptions.find({"topics": topic})
 
     try:
-        with open("src/secrets/claims.json", "r", encoding="utf-8") as file:
+        with open("src/secrets/claims.json", encoding="utf-8") as file:
             claims = json.load(file)
     except FileNotFoundError:
         logging.error("VAPID claims file not found; cannot send system push")

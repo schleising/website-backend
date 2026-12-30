@@ -8,7 +8,10 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from database import BackendDatabase
-from utils.network_utils import football_api_rate_limit_headers, log_football_api_traffic
+from utils.network_utils import (
+    football_api_rate_limit_headers,
+    log_football_api_traffic,
+)
 
 from .pl_season import (
     LIVE_PL_TABLE_COLLECTION,
@@ -76,9 +79,9 @@ football_push = mongo_db.get_collection(
 
 # Try to read the api key from the secret file
 try:
-    with open(Path('src/secrets/football_api_token.txt'), 'r', encoding='utf-8') as secretFile:
+    with open(Path('src/secrets/football_api_token.txt'), encoding='utf-8') as secretFile:
         api_key = secretFile.read().strip()
-except:
+except Exception:
     # If this fails there's nothing we can do, so exit
     print('No football_api_token.txt file found')
     sys.exit()

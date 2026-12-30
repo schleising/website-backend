@@ -1,12 +1,13 @@
 from pymongo import MongoClient
-from pymongo.database import Database
 from pymongo.collection import Collection
+from pymongo.database import Database
+
 
 class BackendDatabase:
     def __init__(self) -> None:
         """Creates a Database instance, creates a connection to the Mongo DB
         """
-        with open('src/database/db_server.txt', 'r', encoding='utf8') as serverFile:
+        with open('src/database/db_server.txt', encoding='utf8') as serverFile:
             serverName = serverFile.read().strip()
 
             self.client = MongoClient(serverName, 27017)
@@ -43,7 +44,6 @@ class BackendDatabase:
         """
         if db_name is not None:
             return self.client[db_name][collection_name]
-        elif self.current_db is not None:
+        if self.current_db is not None:
             return self.current_db[collection_name]
-        else:
-            return None
+        return None

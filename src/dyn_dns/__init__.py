@@ -67,7 +67,10 @@ if dyn_dns_details is None:
     CLOUDFLARE_HEADERS = None
 else:
     # Set the cloudflare URL to update the DNS record
-    CLOUDFLARE_DNS_UPDATE_URL = f"{dyn_dns_details.cloudflare_api_base_url}/zones/{dyn_dns_details.cloudflare_zone_id}/dns_records/{dyn_dns_details.cloudflare_dns_record_id}"
+    CLOUDFLARE_DNS_UPDATE_URL = (
+        f"{dyn_dns_details.cloudflare_api_base_url}/zones/"
+        f"{dyn_dns_details.cloudflare_zone_id}/dns_records/{dyn_dns_details.cloudflare_dns_record_id}"
+    )
 
     # Set the headers to include the api key
     CLOUDFLARE_HEADERS = {

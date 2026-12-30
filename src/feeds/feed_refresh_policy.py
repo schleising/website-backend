@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
-
 
 MAX_REFRESH_INTERVAL = timedelta(minutes=30)
 MIN_REFRESH_INTERVAL = timedelta(minutes=10)
@@ -15,9 +14,9 @@ def _coerce_utc_datetime(value: Any) -> datetime | None:
         return None
 
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
+        return value.replace(tzinfo=UTC)
 
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 def _coerce_positive_int(value: Any) -> int | None:
@@ -87,9 +86,10 @@ def source_needs_fetch(
         source_doc.get("force_refresh_requested_at")
     )
 
-    if force_refresh_requested_at is not None:
-        if last_fetched_at is None or force_refresh_requested_at > last_fetched_at:
-            return True
+    if force_refresh_requested_at is not None and (
+        last_fetched_at is None or force_refresh_requested_at > last_fetched_at
+    ):
+        return True
 
     next_retry_at = _coerce_utc_datetime(source_doc.get("next_retry_at"))
     if next_retry_at is not None and next_retry_at > now:

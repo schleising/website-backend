@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
 import unittest
+from datetime import UTC, datetime, timedelta
 
 from feeds.feed_refresh_policy import (
     MIN_REFRESH_INTERVAL,
@@ -12,7 +12,7 @@ from feeds.feed_refresh_policy import (
 
 class SourceRefreshPolicyTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        self.now = datetime(2026, 1, 1, tzinfo=UTC)
         self.fetch_interval = MIN_REFRESH_INTERVAL
 
     def test_source_needs_fetch_when_never_fetched(self) -> None:

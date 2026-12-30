@@ -7,7 +7,6 @@ from feeds.feed_summary_images import (
     strip_duplicate_summary_image,
 )
 
-
 SOURCE_URL = "https://example.com/feed.xml"
 
 

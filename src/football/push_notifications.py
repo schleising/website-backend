@@ -64,7 +64,7 @@ def send_push_notification(
 
     subscriptions = football_push.find({"team_ids": {"$in": valid_team_ids}})
 
-    with open("src/secrets/claims.json", "r", encoding="utf-8") as file:
+    with open("src/secrets/claims.json", encoding="utf-8") as file:
         claims = json.load(file)
 
     if icon is None:
@@ -166,10 +166,7 @@ def compare_match_states_and_notify(
             current_match.status,
         )
     ):
-        if current_match.status == MatchStatus.in_play:
-            title = "Kickoff"
-        else:
-            title = str(current_match.status)
+        title = "Kickoff" if current_match.status == MatchStatus.in_play else str(current_match.status)
 
         logging.debug(
             "Match status change: %s -> %s",

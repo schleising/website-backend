@@ -3,14 +3,14 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from requests import Session, Response, status_codes
+from requests import Response, Session, status_codes
 from requests.exceptions import (
-    Timeout,
     ConnectionError,
-    RequestException,
     HTTPError,
+    RequestException,
+    Timeout,
     TooManyRedirects,
 )
 
@@ -64,7 +64,7 @@ class LivePollPeriodTracker:
     @staticmethod
     def _aware(poll_at: datetime) -> datetime:
         if poll_at.tzinfo is None:
-            return poll_at.replace(tzinfo=timezone.utc)
+            return poll_at.replace(tzinfo=UTC)
         return poll_at
 
     def log_poll_period_scheduled(
@@ -77,7 +77,7 @@ class LivePollPeriodTracker:
         if in_play:
             return
         poll_at = self._aware(poll_at)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if poll_at <= now + FOOTBALL_API_MIN_INTERVAL:
             return
         log_live_poll_scheduled(self.competition, poll_at)
@@ -89,7 +89,7 @@ class LivePollPeriodTracker:
         upcoming: bool,
         next_poll_at: datetime | None,
     ) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         poll_at = next_poll_at
         if poll_at is not None:
             poll_at = self._aware(poll_at)
@@ -175,7 +175,7 @@ class DailyApiRetryScheduler:
             callback()
 
         self.scheduler.schedule_task(
-            datetime.now(timezone.utc) + delay,
+            datetime.now(UTC) + delay,
             run_retry,
         )
 

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from functools import lru_cache
 import ipaddress
 import socket
+from functools import lru_cache
 from urllib.parse import urlparse
 
 LOCAL_HOSTNAMES = {
