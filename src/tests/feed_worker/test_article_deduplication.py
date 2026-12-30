@@ -112,8 +112,8 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
             "title": "Title corrected",
         }
 
-        parsed_original = self.worker._parse_feed_entry(SOURCE_URL, original_entry)
-        parsed_corrected = self.worker._parse_feed_entry(SOURCE_URL, corrected_entry)
+        parsed_original = self.worker._parse_feed_entry(SOURCE_URL, original_entry)  # pyright: ignore[reportPrivateUsage]
+        parsed_corrected = self.worker._parse_feed_entry(SOURCE_URL, corrected_entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed_original)
         self.assertIsNotNone(parsed_corrected)
@@ -123,8 +123,8 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
         self.assertEqual(parsed_original.canonical_url, parsed_corrected.canonical_url)
         self.assertEqual(parsed_original.dedupe_key, parsed_corrected.dedupe_key)
 
-        self.worker._upsert_article(self.feed_id, parsed_original)
-        self.worker._upsert_article(self.feed_id, parsed_corrected)
+        self.worker._upsert_article(self.feed_id, parsed_original)  # pyright: ignore[reportPrivateUsage]
+        self.worker._upsert_article(self.feed_id, parsed_corrected)  # pyright: ignore[reportPrivateUsage]
 
         self.assertEqual(len(self.fake_articles_collection.docs), 1)
         self.assertEqual(self.fake_articles_collection.docs[0].get("title"), "Title corrected")
@@ -134,18 +134,18 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
             "link": "https://www.bbc.com/sport/formula1/articles/c75kg9vrd3xo?at_medium=RSS&at_campaign=rss",
             "title": "Original",
         }
-        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)
+        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed)
         assert parsed is not None
 
-        self.worker._upsert_article(self.feed_id, parsed)
+        self.worker._upsert_article(self.feed_id, parsed)  # pyright: ignore[reportPrivateUsage]
         self.assertEqual(len(self.fake_articles_collection.docs), 1)
 
         self.fake_articles_collection.docs[0]["is_deleted"] = True
         self.fake_articles_collection.docs[0]["deleted_at"] = datetime.now(UTC)
 
-        corrected = self.worker._parse_feed_entry(
+        corrected = self.worker._parse_feed_entry(  # pyright: ignore[reportPrivateUsage]
             SOURCE_URL,
             {
                 "link": entry["link"],
@@ -155,7 +155,7 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
         self.assertIsNotNone(corrected)
         assert corrected is not None
 
-        self.worker._upsert_article(self.feed_id, corrected)
+        self.worker._upsert_article(self.feed_id, corrected)  # pyright: ignore[reportPrivateUsage]
 
         self.assertFalse(bool(self.fake_articles_collection.docs[0].get("is_deleted")))
         self.assertIsNone(self.fake_articles_collection.docs[0].get("deleted_at"))
@@ -171,8 +171,8 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
             "title": "Revised title",
         }
 
-        parsed_first = self.worker._parse_feed_entry(SOURCE_URL, first)
-        parsed_second = self.worker._parse_feed_entry(SOURCE_URL, second)
+        parsed_first = self.worker._parse_feed_entry(SOURCE_URL, first)  # pyright: ignore[reportPrivateUsage]
+        parsed_second = self.worker._parse_feed_entry(SOURCE_URL, second)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed_first)
         self.assertIsNotNone(parsed_second)
@@ -183,8 +183,8 @@ class FeedArticleDeduplicationTests(unittest.TestCase):
         self.assertEqual(parsed_first.external_id, "urn:uuid:feeds-example-article-1")
         self.assertEqual(parsed_first.dedupe_key, parsed_second.dedupe_key)
 
-        self.worker._upsert_article(self.feed_id, parsed_first)
-        self.worker._upsert_article(self.feed_id, parsed_second)
+        self.worker._upsert_article(self.feed_id, parsed_first)  # pyright: ignore[reportPrivateUsage]
+        self.worker._upsert_article(self.feed_id, parsed_second)  # pyright: ignore[reportPrivateUsage]
 
         self.assertEqual(len(self.fake_articles_collection.docs), 1)
         self.assertEqual(self.fake_articles_collection.docs[0].get("title"), "Revised title")

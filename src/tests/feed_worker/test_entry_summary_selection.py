@@ -34,7 +34,7 @@ class FeedEntrySummarySelectionTests(unittest.TestCase):
             "summary": "Plain summary",
         }
 
-        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)
+        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed)
         assert parsed is not None
@@ -50,7 +50,7 @@ class FeedEntrySummarySelectionTests(unittest.TestCase):
             "summary": "<p><b>Bold</b> <i>italic</i></p>",
         }
 
-        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)
+        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed)
         assert parsed is not None
@@ -66,7 +66,7 @@ class FeedEntrySummarySelectionTests(unittest.TestCase):
             "summary": "Plain summary",
         }
 
-        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)
+        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed)
         assert parsed is not None
@@ -84,7 +84,7 @@ class FeedEntrySummarySelectionTests(unittest.TestCase):
             ),
         }
 
-        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)
+        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed)
         assert parsed is not None
@@ -101,7 +101,7 @@ class FeedEntrySummarySelectionTests(unittest.TestCase):
             "summary": '<p><a href="https://othersite.example/post#section-2">External section</a></p>',
         }
 
-        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)
+        parsed = self.worker._parse_feed_entry(SOURCE_URL, entry)  # pyright: ignore[reportPrivateUsage]
 
         self.assertIsNotNone(parsed)
         assert parsed is not None
