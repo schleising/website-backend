@@ -7,9 +7,8 @@ from pymongo.database import Database
 
 class BackendDatabase:
     def __init__(self) -> None:
-        """Creates a Database instance, creates a connection to the Mongo DB
-        """
-        with open('src/database/db_server.txt', encoding='utf8') as serverFile:
+        """Creates a Database instance, creates a connection to the Mongo DB"""
+        with open("src/database/db_server.txt", encoding="utf8") as serverFile:
             serverName = serverFile.read().strip()
 
             self.client = MongoClient(serverName, 27017)
@@ -33,9 +32,7 @@ class BackendDatabase:
         """Return a database handle without changing ``current_db``."""
         return self.client[db_name]
 
-    def get_collection(
-        self, collection_name: str, db_name: str | None = None
-    ) -> Collection[dict[str, Any]] | None:
+    def get_collection(self, collection_name: str, db_name: str | None = None) -> Collection[dict[str, Any]] | None:
         """Gets a collection object given the name of the collection and, optionally, the name of the database
 
         Args:

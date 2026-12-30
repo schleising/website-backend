@@ -20,9 +20,7 @@ class TestScheduleEarlierTask(unittest.TestCase):
 
     def test_adds_when_no_existing_task(self) -> None:
         later = self.now + timedelta(hours=1)
-        self.assertTrue(
-            self.scheduler.schedule_earlier_task(later, self.callback)
-        )
+        self.assertTrue(self.scheduler.schedule_earlier_task(later, self.callback))
         self.assertEqual(len(self.scheduler.task_list), 1)
         self.assertIs(self.scheduler.task_list[0].function, self.callback)
 
@@ -49,9 +47,7 @@ class TestScheduleEarlierTask(unittest.TestCase):
         later = self.now + timedelta(days=1)
         earlier = self.now + timedelta(hours=1)
         daily = timedelta(days=1)
-        self.scheduler.schedule_earlier_task(
-            later, self.callback, interval=daily
-        )
+        self.scheduler.schedule_earlier_task(later, self.callback, interval=daily)
         self.scheduler.schedule_earlier_task(earlier, self.callback, interval=None)
         self.assertIsNone(self.scheduler.task_list[0].interval)
 

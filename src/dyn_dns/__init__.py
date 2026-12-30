@@ -53,9 +53,7 @@ if DNS_INFO_COLLECTION is not None:
             dyn_dns_details = None
     except ValidationError as e:
         # If the validation fails, log the error and exit
-        logging.error(
-            f"Failed to get the dyn dns details from the database. Error: {e}"
-        )
+        logging.error(f"Failed to get the dyn dns details from the database. Error: {e}")
         dyn_dns_details = None
 else:
     # If the collection is None, log an error and exit

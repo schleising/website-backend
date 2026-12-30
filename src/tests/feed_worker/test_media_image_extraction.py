@@ -29,11 +29,7 @@ class FeedMediaImageExtractionTests(unittest.TestCase):
     def test_extract_largest_media_image_resolves_relative_urls(self) -> None:
         """Relative media URLs should be resolved against the source URL."""
 
-        entry = {
-            "media_thumbnail": [
-                {"url": "/images/thumb-640.jpg", "width": "640", "height": "360"}
-            ]
-        }
+        entry = {"media_thumbnail": [{"url": "/images/thumb-640.jpg", "width": "640", "height": "360"}]}
 
         self.assertEqual(
             extract_largest_media_image_url(entry, SOURCE_URL),

@@ -28,9 +28,7 @@ WC_DATABASE = "wc_database"
 WEB_DATABASE = "web_database"
 
 
-def _log_football_api_response(
-    response: requests.Response, *_args: Any, **_kwargs: Any
-) -> requests.Response:
+def _log_football_api_response(response: requests.Response, *_args: Any, **_kwargs: Any) -> requests.Response:
     if FOOTBALL_DATA_API_HOST not in response.url:
         return response
 
@@ -56,37 +54,24 @@ def _log_football_api_response(
 
     return response
 
+
 mongo_db = BackendDatabase()
 
-pl_match_collection = mongo_db.get_collection(
-    pl_matches_collection_name(), db_name=PL_DATABASE
-)
-pl_table_collection = mongo_db.get_collection(
-    pl_table_collection_name(), db_name=PL_DATABASE
-)
-live_pl_table_collection = mongo_db.get_collection(
-    LIVE_PL_TABLE_COLLECTION, db_name=PL_DATABASE
-)
-wc_match_collection = mongo_db.get_collection(
-    "wc_matches_2026", db_name=WC_DATABASE
-)
-wc_standings_collection = mongo_db.get_collection(
-    "wc_standings_2026", db_name=WC_DATABASE
-)
-live_wc_standings_collection = mongo_db.get_collection(
-    "live_wc_standings_2026", db_name=WC_DATABASE
-)
-football_push = mongo_db.get_collection(
-    "football_push_subscriptions", db_name=WEB_DATABASE
-)
+pl_match_collection = mongo_db.get_collection(pl_matches_collection_name(), db_name=PL_DATABASE)
+pl_table_collection = mongo_db.get_collection(pl_table_collection_name(), db_name=PL_DATABASE)
+live_pl_table_collection = mongo_db.get_collection(LIVE_PL_TABLE_COLLECTION, db_name=PL_DATABASE)
+wc_match_collection = mongo_db.get_collection("wc_matches_2026", db_name=WC_DATABASE)
+wc_standings_collection = mongo_db.get_collection("wc_standings_2026", db_name=WC_DATABASE)
+live_wc_standings_collection = mongo_db.get_collection("live_wc_standings_2026", db_name=WC_DATABASE)
+football_push = mongo_db.get_collection("football_push_subscriptions", db_name=WEB_DATABASE)
 
 # Try to read the api key from the secret file
 try:
-    with open(Path('src/secrets/football_api_token.txt'), encoding='utf-8') as secretFile:
+    with open(Path("src/secrets/football_api_token.txt"), encoding="utf-8") as secretFile:
         api_key = secretFile.read().strip()
 except Exception:
     # If this fails there's nothing we can do, so exit
-    print('No football_api_token.txt file found')
+    print("No football_api_token.txt file found")
     sys.exit()
 
 # Create a requests session
@@ -103,21 +88,25 @@ _football_api_retry = Retry(
     allowed_methods=["GET"],
 )
 adapter = HTTPAdapter(max_retries=_football_api_retry)
-requests_session.mount('https://', adapter)
+requests_session.mount("https://", adapter)
 
 # urllib3 logs each connect/read retry at WARNING; failures are handled by Retry or get_request().
 logging.getLogger("urllib3.connectionpool").setLevel(logging.ERROR)
 
 # Add headers to the session
-requests_session.headers.update({
-    'X-Auth-Token': api_key,
-    'X-Api-Version': 'v4.1',
-})
-requests_session.hooks['response'].append(_log_football_api_response)
+requests_session.headers.update(
+    {
+        "X-Auth-Token": api_key,
+        "X-Api-Version": "v4.1",
+    }
+)
+requests_session.hooks["response"].append(_log_football_api_response)
+
 
 # Function to close the session on exit
 def close_requests_session() -> None:
     requests_session.close()
+
 
 atexit.register(close_requests_session)
 
@@ -125,6 +114,6 @@ from .football import Football
 from .football_main import football_loop
 
 __all__ = [
-    'Football',
-    'football_loop',
+    "Football",
+    "football_loop",
 ]

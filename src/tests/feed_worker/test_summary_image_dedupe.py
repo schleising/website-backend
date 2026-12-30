@@ -14,11 +14,7 @@ class FeedSummaryImageDedupeTests(unittest.TestCase):
     """Verify duplicate summary images are removed when they match media_image_url."""
 
     def test_removes_matching_absolute_image_tag(self) -> None:
-        summary = (
-            "<p>Lead</p>"
-            '<img src="https://cdn.example.com/hero.jpg" alt="hero">'
-            "<p>Body</p>"
-        )
+        summary = '<p>Lead</p><img src="https://cdn.example.com/hero.jpg" alt="hero"><p>Body</p>'
 
         deduped = strip_duplicate_summary_image(
             summary,
@@ -75,10 +71,7 @@ class FeedSummaryImageDedupeTests(unittest.TestCase):
     def test_removes_html_entity_encoded_query_duplicate(self) -> None:
         """Eurogamer-style feeds keep &amp; in HTML src while media:* uses &."""
 
-        summary = (
-            '<img src="https://cdn.example.com/hero.png?width=690&amp;quality=85" />'
-            "<p>Body</p>"
-        )
+        summary = '<img src="https://cdn.example.com/hero.png?width=690&amp;quality=85" /><p>Body</p>'
 
         deduped = strip_duplicate_summary_image(
             summary,
@@ -89,10 +82,7 @@ class FeedSummaryImageDedupeTests(unittest.TestCase):
         self.assertEqual(deduped, "<p>Body</p>")
 
     def test_removes_same_path_with_different_cdn_query(self) -> None:
-        summary = (
-            '<img src="https://cdn.example.com/hero.png?width=690&amp;auto=webp" />'
-            "<p>Body</p>"
-        )
+        summary = '<img src="https://cdn.example.com/hero.png?width=690&amp;auto=webp" /><p>Body</p>'
 
         deduped = strip_duplicate_summary_image(
             summary,
@@ -141,10 +131,7 @@ class FeedSummaryImageFallbackTests(unittest.TestCase):
         self.assertEqual(result, "https://example.com/images/hero.jpg")
 
     def test_skips_invalid_url_and_uses_next_valid_image(self) -> None:
-        summary = (
-            '<img src="javascript:alert(1)" alt="bad">'
-            '<img src="https://cdn.example.com/hero.jpg" alt="hero">'
-        )
+        summary = '<img src="javascript:alert(1)" alt="bad"><img src="https://cdn.example.com/hero.jpg" alt="hero">'
 
         result = extract_first_summary_image_url(summary, SOURCE_URL)
 

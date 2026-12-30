@@ -43,9 +43,7 @@ class DynDns:
         self.error = False
 
         # Check the external IP every 5 minutes and update DNS when it has changed
-        self.scheduler.schedule_task(
-            datetime.now(UTC), self.update_dns, timedelta(minutes=5)
-        )
+        self.scheduler.schedule_task(datetime.now(UTC), self.update_dns, timedelta(minutes=5))
 
     def get_external_ip(self) -> str:
         # Check whether the dyn dns details are set
@@ -72,9 +70,7 @@ class DynDns:
 
         # If the request was unsuccessful, log the error and return the current external IP
         if response.status_code != requests.codes.ok:
-            logging.error(
-                f"Failed to log into the Synology API (2). Status code: {response.status_code}"
-            )
+            logging.error(f"Failed to log into the Synology API (2). Status code: {response.status_code}")
             self.error = True
             return dyn_dns_details.current_external_ip
 
@@ -83,9 +79,7 @@ class DynDns:
 
         # Check whether the response was successful
         if response_json["success"] is False:
-            logging.error(
-                f"Failed to log into the Synology API (3). Error: {response_json['error']}"
-            )
+            logging.error(f"Failed to log into the Synology API (3). Error: {response_json['error']}")
             self.error = True
             return dyn_dns_details.current_external_ip
 
@@ -110,9 +104,7 @@ class DynDns:
 
         # If the request was unsuccessful, log the error and return the current external IP
         if response.status_code != requests.codes.ok:
-            logging.error(
-                f"Failed to get the external IP address (5). Status code: {response.status_code}"
-            )
+            logging.error(f"Failed to get the external IP address (5). Status code: {response.status_code}")
             self.error = True
             return dyn_dns_details.current_external_ip
 
@@ -121,9 +113,7 @@ class DynDns:
 
         # Check whether the response was successful
         if response_json["success"] is False:
-            logging.error(
-                f"Failed to get the external IP address (6). Error: {response_json['error']}"
-            )
+            logging.error(f"Failed to get the external IP address (6). Error: {response_json['error']}")
             self.error = True
             return dyn_dns_details.current_external_ip
 
@@ -150,9 +140,7 @@ class DynDns:
 
         # Check whether the response was successful
         if response_json["success"] is False:
-            logging.error(
-                f"Failed to log out of the Synology API (8). Error: {response_json['error']}"
-            )
+            logging.error(f"Failed to log out of the Synology API (8). Error: {response_json['error']}")
 
         # If an error occurred previously, log that it has been resolved and reset the error flag
         if self.error:
@@ -161,9 +149,7 @@ class DynDns:
 
         return external_ip_address
 
-    def update_cloudflare_dns(
-        self, new_external_ip: str, record_type: RecordType, domain: str | None = None
-    ) -> bool:
+    def update_cloudflare_dns(self, new_external_ip: str, record_type: RecordType, domain: str | None = None) -> bool:
         # Get the time in the Europe/London timezone
         london_tz = ZoneInfo("Europe/London")
         london_time = datetime.now(london_tz)
@@ -228,9 +214,7 @@ class DynDns:
         if response.status_code == 200:
             logging.info(f"DNS record updated successfully to {new_external_ip}.")
             return True
-        logging.error(
-            f"Failed to update the DNS record. Status code: {response.status_code}"
-        )
+        logging.error(f"Failed to update the DNS record. Status code: {response.status_code}")
         return False
 
     def update_dns(self) -> None:
@@ -255,10 +239,7 @@ class DynDns:
                     send_system_push(
                         "dyn_dns_success",
                         "DNS Update Succeeded",
-                        (
-                            "IP Address Changed from "
-                            f"{dyn_dns_details.current_external_ip} to {new_external_ip}."
-                        ),
+                        (f"IP Address Changed from {dyn_dns_details.current_external_ip} to {new_external_ip}."),
                     )
                 except Exception:
                     logging.exception("Failed to send dyn DNS success notification")
@@ -268,9 +249,7 @@ class DynDns:
 
                 # Update the database with the new external IP
                 if DNS_INFO_COLLECTION is not None:
-                    DNS_INFO_COLLECTION.update_one(
-                        {}, {"$set": {"current_external_ip": new_external_ip}}
-                    )
+                    DNS_INFO_COLLECTION.update_one({}, {"$set": {"current_external_ip": new_external_ip}})
 
                 # If the A record was updated successfully, try to update the HTTPS record
                 if self.update_cloudflare_dns(new_external_ip, RecordType.HTTPS):
@@ -294,9 +273,7 @@ class DynDns:
 
 def dyn_dns_loop(terminate_event: Event, log_level: int) -> None:
     # Initialise logging
-    logging.basicConfig(
-        format="Dyn DNS: %(asctime)s - %(levelname)s - %(message)s", level=log_level
-    )
+    logging.basicConfig(format="Dyn DNS: %(asctime)s - %(levelname)s - %(message)s", level=log_level)
 
     if not periodic_updates_enabled():
         logging.info("Periodic updates disabled; dyn DNS loop exiting")

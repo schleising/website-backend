@@ -82,9 +82,7 @@ def source_needs_fetch(
         return False
 
     last_fetched_at = _coerce_utc_datetime(source_doc.get("last_fetched_at"))
-    force_refresh_requested_at = _coerce_utc_datetime(
-        source_doc.get("force_refresh_requested_at")
-    )
+    force_refresh_requested_at = _coerce_utc_datetime(source_doc.get("force_refresh_requested_at"))
 
     if force_refresh_requested_at is not None and (
         last_fetched_at is None or force_refresh_requested_at > last_fetched_at

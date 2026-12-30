@@ -95,7 +95,6 @@ def _next_daily_get_todays_matches_utc(*, now: datetime | None = None) -> dateti
     return _next_wc_tournament_midnight_utc(now=now) + timedelta(minutes=1)
 
 
-
 def _match_in_live_window(match: Match, now: datetime) -> bool:
     """True when a match has kicked off recently and may still be in progress."""
     if match.status.has_finished:
@@ -177,11 +176,7 @@ class WorldCup:
 
     def _matches_on_tournament_today(self, matches: list[Match]) -> list[Match]:
         tournament_today = _wc_tournament_today()
-        return [
-            match
-            for match in matches
-            if _match_on_wc_tournament_day(match, tournament_today)
-        ]
+        return [match for match in matches if _match_on_wc_tournament_day(match, tournament_today)]
 
     def sync_standings(self) -> None:
         logging.debug("Getting World Cup standings")
@@ -194,10 +189,7 @@ class WorldCup:
             table_date = min(today, tournament_end)
 
         response = get_request(
-            (
-                f"{WC_API_BASE}/standings"
-                f"?season={self.edition}&date={table_date}"
-            ),
+            (f"{WC_API_BASE}/standings?season={self.edition}&date={table_date}"),
             requests_session,
         )
 
@@ -264,9 +256,7 @@ class WorldCup:
             return []
 
         group_matches: dict[str, list[Match]] = {}
-        for item in wc_match_collection.find(
-            {"stage": WC_GROUP_STAGE, "group": {"$ne": None}}
-        ):
+        for item in wc_match_collection.find({"stage": WC_GROUP_STAGE, "group": {"$ne": None}}):
             try:
                 match = Match.model_validate(item)
             except ValidationError:
@@ -310,9 +300,7 @@ class WorldCup:
                     start=1,
                 )
             ]
-            table_dict = {
-                row.team.id: row for row in table_rows if row.team.id is not None
-            }
+            table_dict = {row.team.id: row for row in table_rows if row.team.id is not None}
 
             for match in matches:
                 if not match.status.has_finished:
@@ -414,10 +402,7 @@ class WorldCup:
             logging.error("No World Cup match collection configured")
             return
 
-        operations = [
-            UpdateOne({"id": match.id}, {"$set": match.model_dump()}, upsert=True)
-            for match in matches
-        ]
+        operations = [UpdateOne({"id": match.id}, {"$set": match.model_dump()}, upsert=True) for match in matches]
 
         if len(operations) == 0:
             logging.debug("No World Cup matches to write")
@@ -426,9 +411,7 @@ class WorldCup:
         wc_match_collection.bulk_write(operations)
         logging.debug("Wrote %s World Cup matches", len(operations))
 
-    def _any_group_matches_newly_finished(
-        self, matches: list[Match], tournament_today: date
-    ) -> bool:
+    def _any_group_matches_newly_finished(self, matches: list[Match], tournament_today: date) -> bool:
         if wc_match_collection is None:
             return False
 
@@ -469,11 +452,7 @@ class WorldCup:
         api_date_from, api_date_to = _wc_tournament_day_api_dates(tournament_today)
 
         response = get_request(
-            (
-                f"{WC_API_BASE}/matches"
-                f"?dateFrom={api_date_from}&dateTo={api_date_to}"
-                f"&season={self.edition}"
-            ),
+            (f"{WC_API_BASE}/matches?dateFrom={api_date_from}&dateTo={api_date_to}&season={self.edition}"),
             requests_session,
         )
 
@@ -495,9 +474,7 @@ class WorldCup:
             return
 
         stabilized_matches = self._stabilize_matches(matches.matches)
-        newly_finished_group_match = self._any_group_matches_newly_finished(
-            stabilized_matches, tournament_today
-        )
+        newly_finished_group_match = self._any_group_matches_newly_finished(stabilized_matches, tournament_today)
 
         self._notify_match_updates(stabilized_matches)
         self._write_matches(stabilized_matches)
@@ -510,9 +487,7 @@ class WorldCup:
 
         self.schedule_live_updates(stabilized_matches)
 
-    def _todays_started_group_matches(
-        self, matches: list[Match] | None
-    ) -> list[Match]:
+    def _todays_started_group_matches(self, matches: list[Match] | None) -> list[Match]:
         tournament_today = _wc_tournament_today()
 
         if matches is not None:
@@ -548,9 +523,7 @@ class WorldCup:
             logging.error("No World Cup standings collections configured")
             return
 
-        group_documents = list(
-            wc_standings_collection.find({"edition": self.edition})
-        )
+        group_documents = list(wc_standings_collection.find({"edition": self.edition}))
         if len(group_documents) == 0:
             logging.debug("No World Cup group standings in DB to update live")
             return
@@ -564,9 +537,7 @@ class WorldCup:
             if not isinstance(group_enum, str):
                 continue
 
-            table_rows = [
-                LiveTableItem.model_validate(row) for row in document.get("table", [])
-            ]
+            table_rows = [LiveTableItem.model_validate(row) for row in document.get("table", [])]
             table_dict: dict[int, LiveTableItem] = {}
             for table_item in table_rows:
                 if table_item.team.id is not None:
@@ -606,18 +577,10 @@ class WorldCup:
                 if team_id not in table_dict:
                     continue
 
-                table_dict[team_id].has_started = (
-                    table_update.match_status.has_started
-                )
-                table_dict[team_id].is_halftime = (
-                    table_update.match_status.is_halftime
-                )
-                table_dict[team_id].has_finished = (
-                    table_update.match_status.has_finished
-                )
-                table_dict[team_id].score_string = (
-                    f"{table_update.goals_for} - {table_update.goals_against}"
-                )
+                table_dict[team_id].has_started = table_update.match_status.has_started
+                table_dict[team_id].is_halftime = table_update.match_status.is_halftime
+                table_dict[team_id].has_finished = table_update.match_status.has_finished
+                table_dict[team_id].score_string = f"{table_update.goals_for} - {table_update.goals_against}"
 
                 match table_update.team_status:
                     case TeamStatus.winning:
@@ -627,13 +590,8 @@ class WorldCup:
                     case TeamStatus.drawing:
                         table_dict[team_id].css_class = "live-position drawing"
 
-                if (
-                    table_update.match_status.has_started
-                    and not table_update.match_status.has_finished
-                ):
-                    table_dict[team_id].css_class = (
-                        f"{table_dict[team_id].css_class} in-play"
-                    )
+                if table_update.match_status.has_started and not table_update.match_status.has_finished:
+                    table_dict[team_id].css_class = f"{table_dict[team_id].css_class} in-play"
 
                 if table_update.match_status.has_finished:
                     continue
@@ -680,23 +638,15 @@ class WorldCup:
         else:
             logging.debug("Wrote %s World Cup live group standings", len(operations))
 
-    def _update_group_positions(
-        self, table_list: Sequence[TableRowT]
-    ) -> list[TableRowT]:
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.team.display_name.casefold()
-        )
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.goals_for, reverse=True
-        )
+    def _update_group_positions(self, table_list: Sequence[TableRowT]) -> list[TableRowT]:
+        table_list = sorted(table_list, key=lambda table_item: table_item.team.display_name.casefold())
+        table_list = sorted(table_list, key=lambda table_item: table_item.goals_for, reverse=True)
         table_list = sorted(
             table_list,
             key=lambda table_item: table_item.goal_difference,
             reverse=True,
         )
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.points, reverse=True
-        )
+        table_list = sorted(table_list, key=lambda table_item: table_item.points, reverse=True)
 
         for position, table_item in enumerate(table_list, start=1):
             table_item.position = position
@@ -714,9 +664,7 @@ class WorldCup:
             poll_interval = timedelta(days=1)
 
         self._live_poll_period.log_poll_period_scheduled(next_poll, in_play=False)
-        self.scheduler.schedule_earlier_task(
-            next_poll, self.get_todays_matches, poll_interval
-        )
+        self.scheduler.schedule_earlier_task(next_poll, self.get_todays_matches, poll_interval)
 
     def schedule_live_updates(self, matches: list[Match]) -> None:
         now = datetime.now(UTC)
@@ -753,10 +701,7 @@ class WorldCup:
 
         if upcoming:
             todays_matches = [
-                match
-                for match in matches
-                if match.status
-                not in [MatchStatus.postponed, MatchStatus.cancelled]
+                match for match in matches if match.status not in [MatchStatus.postponed, MatchStatus.cancelled]
             ]
 
             if len(todays_matches) == 0:
@@ -767,8 +712,7 @@ class WorldCup:
             next_match_utc = min(
                 match.utc_date
                 for match in todays_matches
-                if match.utc_date
-                > datetime.now(UTC) - timedelta(minutes=100)
+                if match.utc_date > datetime.now(UTC) - timedelta(minutes=100)
             )
 
             if next_match_utc < datetime.now(UTC):

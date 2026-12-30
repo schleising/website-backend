@@ -205,11 +205,7 @@ class MatchStabilizeTests(unittest.TestCase):
             stabilized = stabilize_match_update(stored, blip)
             stabilize_match_update(stabilized, recovered)
 
-        cleared_messages = [
-            str(call)
-            for call in mock_info.call_args_list
-            if "API blip cleared" in str(call)
-        ]
+        cleared_messages = [str(call) for call in mock_info.call_args_list if "API blip cleared" in str(call)]
         self.assertEqual(len(cleared_messages), 1)
 
     def test_clears_injury_time_at_half_time(self) -> None:
@@ -284,9 +280,7 @@ class MatchStabilizeTests(unittest.TestCase):
 
         self.assertEqual(stabilized.minute, 93)
         self.assertIsNone(stabilized.injury_time)
-        self.assertFalse(
-            any("injury_time kept" in str(call) for call in mock_info.call_args_list)
-        )
+        self.assertFalse(any("injury_time kept" in str(call) for call in mock_info.call_args_list))
 
     def test_clears_stale_injury_time_already_written_in_extra_time(self) -> None:
         previous = _match(
@@ -337,9 +331,7 @@ class MatchStabilizeTests(unittest.TestCase):
         self.assertEqual(stabilized.score.duration, "PENALTY_SHOOTOUT")
         self.assertIsNone(stabilized.minute)
         self.assertIsNone(stabilized.injury_time)
-        self.assertFalse(
-            any("injury_time kept" in str(call) for call in mock_info.call_args_list)
-        )
+        self.assertFalse(any("injury_time kept" in str(call) for call in mock_info.call_args_list))
 
     def test_clears_stale_clock_already_written_during_penalties(self) -> None:
         previous = _match(

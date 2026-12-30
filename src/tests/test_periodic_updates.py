@@ -23,16 +23,12 @@ class PeriodicUpdatesEnabledTests(unittest.TestCase):
 
     def test_truthy_values_enable(self) -> None:
         for value in ("1", "true", "TRUE", "yes", "on", " True "):
-            with self.subTest(value=value), patch.dict(
-                os.environ, {"BACKEND_PERIODIC_UPDATES_ENABLED": value}
-            ):
+            with self.subTest(value=value), patch.dict(os.environ, {"BACKEND_PERIODIC_UPDATES_ENABLED": value}):
                 self.assertTrue(periodic_updates_enabled())
 
     def test_other_values_disable(self) -> None:
         for value in ("0", "false", "no", "off", "", "disabled"):
-            with self.subTest(value=value), patch.dict(
-                os.environ, {"BACKEND_PERIODIC_UPDATES_ENABLED": value}
-            ):
+            with self.subTest(value=value), patch.dict(os.environ, {"BACKEND_PERIODIC_UPDATES_ENABLED": value}):
                 self.assertFalse(periodic_updates_enabled())
 
 

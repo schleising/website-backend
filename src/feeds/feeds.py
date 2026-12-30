@@ -72,20 +72,17 @@ def _read_env_non_negative_float(name: str, default: float) -> float:
 
     return max(0.0, parsed)
 
+
 FETCH_INTERVAL = timedelta(
     seconds=max(
         int(MIN_REFRESH_INTERVAL.total_seconds()),
         int(os.getenv("FEEDS_FETCH_INTERVAL_SECONDS", "900")),
     )
 )
-CYCLE_INTERVAL = timedelta(
-    seconds=max(5, int(os.getenv("FEEDS_CYCLE_INTERVAL_SECONDS", "15")))
-)
+CYCLE_INTERVAL = timedelta(seconds=max(5, int(os.getenv("FEEDS_CYCLE_INTERVAL_SECONDS", "15"))))
 RETENTION_INTERVAL = timedelta(hours=1)
 _RETENTION_READ_STATE_CHUNK = 2000
-MAX_SCHEDULE_LAG = timedelta(
-    seconds=min(120, max(0, int(os.getenv("FEEDS_MAX_REFRESH_LAG_SECONDS", "120"))))
-)
+MAX_SCHEDULE_LAG = timedelta(seconds=min(120, max(0, int(os.getenv("FEEDS_MAX_REFRESH_LAG_SECONDS", "120")))))
 SOFT_DELETE_AFTER = timedelta(days=max(1, int(os.getenv("FEEDS_SOFT_DELETE_DAYS", "7"))))
 HARD_DELETE_AFTER = timedelta(days=max(1, int(os.getenv("FEEDS_HARD_DELETE_DAYS", "30"))))
 REQUEST_TIMEOUT_SECONDS = 20
@@ -221,10 +218,7 @@ class Feeds:
     def _wait_for_article_image_scrape_slot(self, hostname: str | None) -> None:
         """Apply global + host-specific pace limits to article image scrape requests."""
 
-        if (
-            ARTICLE_IMAGE_SCRAPE_MIN_INTERVAL_SECONDS <= 0
-            and ARTICLE_IMAGE_HOST_MIN_INTERVAL_SECONDS <= 0
-        ):
+        if ARTICLE_IMAGE_SCRAPE_MIN_INTERVAL_SECONDS <= 0 and ARTICLE_IMAGE_HOST_MIN_INTERVAL_SECONDS <= 0:
             return
 
         now_monotonic = monotonic()
@@ -241,15 +235,9 @@ class Feeds:
             now_monotonic = monotonic()
 
         if ARTICLE_IMAGE_SCRAPE_MIN_INTERVAL_SECONDS > 0:
-            self._next_article_image_scrape_at_monotonic = (
-                now_monotonic + ARTICLE_IMAGE_SCRAPE_MIN_INTERVAL_SECONDS
-            )
+            self._next_article_image_scrape_at_monotonic = now_monotonic + ARTICLE_IMAGE_SCRAPE_MIN_INTERVAL_SECONDS
 
-        if (
-            isinstance(hostname, str)
-            and hostname != ""
-            and ARTICLE_IMAGE_HOST_MIN_INTERVAL_SECONDS > 0
-        ):
+        if isinstance(hostname, str) and hostname != "" and ARTICLE_IMAGE_HOST_MIN_INTERVAL_SECONDS > 0:
             self._next_article_image_scrape_at_by_host_monotonic[hostname] = (
                 now_monotonic + ARTICLE_IMAGE_HOST_MIN_INTERVAL_SECONDS
             )
@@ -261,10 +249,7 @@ class Feeds:
             self._article_image_scrape_result_cache.clear()
             return
 
-        if (
-            len(self._article_image_scrape_result_cache)
-            <= ARTICLE_IMAGE_RESULT_CACHE_MAX_ENTRIES
-        ):
+        if len(self._article_image_scrape_result_cache) <= ARTICLE_IMAGE_RESULT_CACHE_MAX_ENTRIES:
             return
 
         cutoff = now_monotonic - ARTICLE_IMAGE_RESULT_CACHE_TTL_SECONDS
@@ -276,10 +261,7 @@ class Feeds:
         for article_url in stale_urls:
             self._article_image_scrape_result_cache.pop(article_url, None)
 
-        overflow = (
-            len(self._article_image_scrape_result_cache)
-            - ARTICLE_IMAGE_RESULT_CACHE_MAX_ENTRIES
-        )
+        overflow = len(self._article_image_scrape_result_cache) - ARTICLE_IMAGE_RESULT_CACHE_MAX_ENTRIES
         if overflow <= 0:
             return
 
@@ -367,9 +349,7 @@ class Feeds:
             max(ARTICLE_IMAGE_HOST_MIN_INTERVAL_SECONDS, retry_after_seconds),
         )
 
-        self._article_image_scrape_host_backoff_until_monotonic[hostname] = (
-            monotonic() + bounded_backoff
-        )
+        self._article_image_scrape_host_backoff_until_monotonic[hostname] = monotonic() + bounded_backoff
 
     def _mark_article_image_host_request(
         self,
@@ -417,9 +397,7 @@ class Feeds:
             response = self._safe_get_with_redirects(
                 session=self.article_scrape_session,
                 initial_url=normalized_article_url,
-                headers={
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                },
+                headers={"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
                 timeout=ARTICLE_IMAGE_REQUEST_TIMEOUT_SECONDS,
                 max_redirects=ARTICLE_IMAGE_MAX_REDIRECTS,
             )
@@ -612,9 +590,7 @@ class Feeds:
             redirect_location = str(response.headers.get("Location", "")).strip()
             if redirect_location == "":
                 response.close()
-                raise requests.RequestException(
-                    f"Redirect response missing Location header: {current_url}"
-                )
+                raise requests.RequestException(f"Redirect response missing Location header: {current_url}")
 
             next_url = urljoin(current_url, redirect_location)
             redirect_block_reason = explain_public_http_url_block(next_url)
@@ -626,9 +602,7 @@ class Feeds:
             response.close()
             current_url = next_url
 
-        raise requests.TooManyRedirects(
-            f"Exceeded redirect limit ({max_redirects}) for URL: {initial_url}"
-        )
+        raise requests.TooManyRedirects(f"Exceeded redirect limit ({max_redirects}) for URL: {initial_url}")
 
     def _resolve_refresh_interval(self, source_doc: dict[str, Any]) -> timedelta:
         """Return effective source refresh interval (default or persisted TTL-derived)."""
@@ -654,9 +628,7 @@ class Feeds:
 
         seed = f"{source_id}:{int(normalized_interval.total_seconds())}"
         digest = hashlib.sha256(seed.encode("utf-8")).digest()
-        stagger_seconds = int.from_bytes(digest[:2], "big") % (
-            int(stagger_budget.total_seconds()) + 1
-        )
+        stagger_seconds = int.from_bytes(digest[:2], "big") % (int(stagger_budget.total_seconds()) + 1)
 
         return last_refresh_at + normalized_interval + timedelta(seconds=stagger_seconds)
 
@@ -714,9 +686,7 @@ class Feeds:
         cursor = FEED_SOURCES_COLLECTION.find({"_id": {"$in": normalized_feed_ids}})
 
         sources: list[dict[str, Any]] = [
-            source
-            for source in cursor
-            if source_needs_fetch(source, now, FETCH_INTERVAL, MAX_SCHEDULE_LAG)
+            source for source in cursor if source_needs_fetch(source, now, FETCH_INTERVAL, MAX_SCHEDULE_LAG)
         ]
 
         earliest = datetime.min.replace(tzinfo=UTC)
@@ -781,10 +751,7 @@ class Feeds:
             self._record_fetch_failure(source_doc, source_id, f"Network error: {exc}")
             return []
 
-        effective_source_url = (
-            normalize_feed_asset_url(str(response.url).strip(), source_url)
-            or source_url
-        )
+        effective_source_url = normalize_feed_asset_url(str(response.url).strip(), source_url) or source_url
 
         now = datetime.now(UTC)
         refresh_interval = self._resolve_refresh_interval(source_doc)
@@ -849,9 +816,7 @@ class Feeds:
             refresh_interval,
         )
 
-        fallback_source_title = (
-            str(source_doc.get("title", effective_source_url)).strip() or effective_source_url
-        )
+        fallback_source_title = str(source_doc.get("title", effective_source_url)).strip() or effective_source_url
         feed_title = resolve_source_feed_title(
             parsed_feed,
             effective_source_url,
@@ -1131,9 +1096,7 @@ class Feeds:
                 if isinstance(possible_article_id, ObjectId):
                     resolved_article_id = possible_article_id
 
-        should_enqueue_deferred_scrape = (
-            existing_doc is None and media_image_url is None
-        )
+        should_enqueue_deferred_scrape = existing_doc is None and media_image_url is None
         if not should_enqueue_deferred_scrape:
             return None
 
@@ -1195,9 +1158,7 @@ class Feeds:
             soft_delete_query,
             {"_id": 1, "feed_id": 1},
         )
-        soft_delete_ids, soft_skipped_unread = _split_retention_candidates(
-            soft_candidates, feed_user_map
-        )
+        soft_delete_ids, soft_skipped_unread = _split_retention_candidates(soft_candidates, feed_user_map)
 
         if len(soft_delete_ids) > 0:
             FEED_ARTICLES_COLLECTION.update_many(
@@ -1223,15 +1184,11 @@ class Feeds:
             },
             {"_id": 1, "feed_id": 1},
         )
-        hard_delete_ids, hard_skipped_unread = _split_retention_candidates(
-            hard_candidates, feed_user_map
-        )
+        hard_delete_ids, hard_skipped_unread = _split_retention_candidates(hard_candidates, feed_user_map)
 
         if len(hard_delete_ids) > 0:
             FEED_ARTICLES_COLLECTION.delete_many({"_id": {"$in": hard_delete_ids}})
-            USER_ARTICLE_STATES_COLLECTION.delete_many(
-                {"article_id": {"$in": hard_delete_ids}}
-            )
+            USER_ARTICLE_STATES_COLLECTION.delete_many({"article_id": {"$in": hard_delete_ids}})
 
         logging.debug(
             "Retention hard-purge: purged=%d skipped_unread=%d",
@@ -1251,7 +1208,7 @@ def parse_entry_published_at(entry: dict[str, Any]) -> datetime | None:
         try:
             epoch = mktime(parsed_value)
             return datetime.fromtimestamp(epoch, tz=UTC)
-        except (TypeError, ValueError, OverflowError):
+        except TypeError, ValueError, OverflowError:
             continue
 
     for text_key in ["published", "updated", "created"]:
@@ -1261,7 +1218,7 @@ def parse_entry_published_at(entry: dict[str, Any]) -> datetime | None:
 
         try:
             parsed_datetime = parsedate_to_datetime(text_value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
 
         return coerce_utc_datetime(parsed_datetime)
@@ -1289,7 +1246,7 @@ def parse_retry_after_seconds(value: Any) -> float | None:
 
     try:
         retry_after_datetime = parsedate_to_datetime(raw_value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
     retry_after_utc = coerce_utc_datetime(retry_after_datetime)
@@ -1481,11 +1438,7 @@ def normalize_summary_document_fragment_links(
         normalized_href_parent = _normalize_fragment_parent_url(decoded_href)
         should_collapse = normalized_href_parent in normalized_article_parents
 
-        if (
-            not should_collapse
-            and normalized_href_parent is not None
-            and len(summary_local_ids) > 0
-        ):
+        if not should_collapse and normalized_href_parent is not None and len(summary_local_ids) > 0:
             parsed_href_parent = urlparse(normalized_href_parent)
             href_host = parsed_href_parent.hostname
             href_path = parsed_href_parent.path or "/"
@@ -1556,16 +1509,8 @@ def parse_feed_ttl_interval(feed_data: Any) -> timedelta | None:
         )
 
     # Support RSS Syndication module metadata when TTL is absent.
-    update_period = str(
-        feed_data.get("sy_updateperiod")
-        or feed_data.get("updateperiod")
-        or ""
-    ).strip().lower()
-    update_frequency = coerce_positive_int(
-        feed_data.get("sy_updatefrequency")
-        or feed_data.get("updatefrequency")
-        or 1
-    )
+    update_period = str(feed_data.get("sy_updateperiod") or feed_data.get("updateperiod") or "").strip().lower()
+    update_frequency = coerce_positive_int(feed_data.get("sy_updatefrequency") or feed_data.get("updatefrequency") or 1)
 
     period_seconds = {
         "hourly": 3600,
@@ -1934,9 +1879,7 @@ def _article_ids_with_unread_subscribers(
             user_ids = row.get("user_ids")
             if not isinstance(article_id, ObjectId) or not isinstance(user_ids, list):
                 continue
-            read_users_by_article[article_id] = {
-                user_id for user_id in user_ids if isinstance(user_id, str)
-            }
+            read_users_by_article[article_id] = {user_id for user_id in user_ids if isinstance(user_id, str)}
 
     protected: set[ObjectId] = set()
     for article_id, feed_id in articles:

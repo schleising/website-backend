@@ -23,7 +23,7 @@ def _parse_positive_int(value: Any) -> int:
 
     try:
         parsed = int(str(value).strip())
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0
 
     return parsed if parsed > 0 else 0

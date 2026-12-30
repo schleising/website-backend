@@ -44,6 +44,7 @@ from .push_notifications import (
 
 UPDATE_DELTA = FOOTBALL_API_MIN_INTERVAL
 
+
 class TeamStatus(Enum):
     winning = auto()
     losing = auto()
@@ -155,9 +156,7 @@ class Football:
             ) + timedelta(days=1)
 
         # Schedule the update of all matches
-        self.scheduler.schedule_task(
-            next_match_update_time, self.get_season_matches, timedelta(days=1)
-        )
+        self.scheduler.schedule_task(next_match_update_time, self.get_season_matches, timedelta(days=1))
 
         # Schedule the table update 30 seconds later
         self.scheduler.schedule_task(
@@ -186,9 +185,7 @@ class Football:
             self._schedule_daily_retry("get_season_matches", self.get_season_matches)
 
     def get_todays_matches(self) -> None:
-        matches = self.get_matches_between_dates(
-            datetime.now(UTC), datetime.now(UTC)
-        )
+        matches = self.get_matches_between_dates(datetime.now(UTC), datetime.now(UTC))
 
         if matches is None:
             logging.warning("Live match update failed; next poll at normal interval")
@@ -198,12 +195,8 @@ class Football:
             return
 
         for match in matches:
-            home_score = (
-                match.score.full_time.home if match.score.full_time.home is not None else "-"
-            )
-            away_score = (
-                match.score.full_time.away if match.score.full_time.away is not None else "-"
-            )
+            home_score = match.score.full_time.home if match.score.full_time.home is not None else "-"
+            away_score = match.score.full_time.away if match.score.full_time.away is not None else "-"
             logging.debug(
                 f"{match.home_team.short_name:14} {home_score:>2} {away_score:>2} "
                 f"{match.away_team.short_name:14} {match.status}"
@@ -222,18 +215,14 @@ class Football:
     ) -> None:
         send_push_notification(title, message, team_ids, icon)
 
-    def CompareMatchStates(
-        self, previous_match: Match | None, current_match: Match
-    ) -> None:
+    def CompareMatchStates(self, previous_match: Match | None, current_match: Match) -> None:
         compare_match_states_and_notify(
             previous_match,
             current_match,
             crest_for_team=lambda team: team.local_crest,
         )
 
-    def get_matches_between_dates(
-        self, from_date: datetime, to_date: datetime
-    ) -> list[Match] | None:
+    def get_matches_between_dates(self, from_date: datetime, to_date: datetime) -> list[Match] | None:
         logging.debug("Getting Matches")
 
         match_list: list[Match] = []
@@ -244,7 +233,7 @@ class Football:
 
         response = get_request(
             f"https://api.football-data.org/v4/competitions/PL/matches?dateFrom={from_date.date()}&dateTo={to_date.date()}",
-            requests_session
+            requests_session,
         )
 
         if response is not None:
@@ -299,8 +288,7 @@ class Football:
 
             logging.debug("Creating Operations")
             operations = [
-                UpdateOne({"id": match.id}, {"$set": match.model_dump()}, upsert=True)
-                for match in match_list
+                UpdateOne({"id": match.id}, {"$set": match.model_dump()}, upsert=True) for match in match_list
             ]
 
             if pl_match_collection is None:
@@ -323,14 +311,10 @@ class Football:
 
     def schedule_live_updates(self, matches: list[Match]) -> None:
         in_play = any(
-            match.status
-            in [MatchStatus.in_play, MatchStatus.paused, MatchStatus.suspended]
-            for match in matches
+            match.status in [MatchStatus.in_play, MatchStatus.paused, MatchStatus.suspended] for match in matches
         )
         upcoming = any(
-            match.status
-            in [MatchStatus.awarded, MatchStatus.scheduled, MatchStatus.timed]
-            for match in matches
+            match.status in [MatchStatus.awarded, MatchStatus.scheduled, MatchStatus.timed] for match in matches
         )
 
         if in_play:
@@ -347,18 +331,14 @@ class Football:
         elif upcoming:
             # Remove postponed and cancelled matches from the calculation of next match time
             todays_matches = [
-                match
-                for match in matches
-                if match.status
-                not in [MatchStatus.postponed, MatchStatus.cancelled]
+                match for match in matches if match.status not in [MatchStatus.postponed, MatchStatus.cancelled]
             ]
 
             # Find the next match time
             next_match_utc = min(
                 match.utc_date
                 for match in todays_matches
-                if match.utc_date
-                > datetime.now(UTC) - timedelta(minutes=100)
+                if match.utc_date > datetime.now(UTC) - timedelta(minutes=100)
             )
 
             if next_match_utc < datetime.now(UTC):
@@ -388,8 +368,7 @@ class Football:
         table_date = CURRENT_PL_STANDINGS_CLAMP_DATE if today < CURRENT_PL_STANDINGS_CLAMP_DATE else today
 
         response = get_request(
-            f"https://api.football-data.org/v4/competitions/PL/standings/?date={table_date}",
-            requests_session
+            f"https://api.football-data.org/v4/competitions/PL/standings/?date={table_date}", requests_session
         )
 
         if response is None:
@@ -434,9 +413,7 @@ class Football:
             logging.error("No Database Connection")
 
         for table_entry in table.standings[0].table:
-            logging.debug(
-                f"{table_entry.position:02} {table_entry.team.short_name:14} {table_entry.points}"
-            )
+            logging.debug(f"{table_entry.position:02} {table_entry.team.short_name:14} {table_entry.points}")
 
         self.daily_retry.on_success("get_table")
 
@@ -450,9 +427,7 @@ class Football:
             table_list = [LiveTableItem.model_validate(table_item) for table_item in table_cursor]
 
             # Create a dict indexed by team name
-            table_dict = {
-                table_item.team.display_name: table_item for table_item in table_list
-            }
+            table_dict = {table_item.team.display_name: table_item for table_item in table_list}
 
             # Add the form characters
             for table_item in table_dict.values():
@@ -467,17 +442,11 @@ class Football:
                 for form_item in form_list:
                     match form_item:
                         case "W":
-                            table_item.form_list.append(
-                                FormItem(character=form_item, css_class="form-win")
-                            )
+                            table_item.form_list.append(FormItem(character=form_item, css_class="form-win"))
                         case "D":
-                            table_item.form_list.append(
-                                FormItem(character=form_item, css_class="form-draw")
-                            )
+                            table_item.form_list.append(FormItem(character=form_item, css_class="form-draw"))
                         case "L":
-                            table_item.form_list.append(
-                                FormItem(character=form_item, css_class="form-loss")
-                            )
+                            table_item.form_list.append(FormItem(character=form_item, css_class="form-loss"))
                         case _:
                             # Will catch the form being empty at the start of the season
                             pass
@@ -508,49 +477,30 @@ class Football:
 
             # Update the table entry for the teams that need an update
             for team_name, table_update in update_dict.items():
-                table_dict[team_name].has_started = (
-                    table_update.match_status.has_started
-                )
-                table_dict[team_name].is_halftime = (
-                    table_update.match_status.is_halftime
-                )
-                table_dict[team_name].has_finished = (
-                    table_update.match_status.has_finished
-                )
-                table_dict[team_name].score_string = (
-                    f"{table_update.goals_for} - {table_update.goals_against}"
-                )
+                table_dict[team_name].has_started = table_update.match_status.has_started
+                table_dict[team_name].is_halftime = table_update.match_status.is_halftime
+                table_dict[team_name].has_finished = table_update.match_status.has_finished
+                table_dict[team_name].score_string = f"{table_update.goals_for} - {table_update.goals_against}"
 
                 match table_update.team_status:
                     case TeamStatus.winning:
                         table_dict[team_name].css_class = "live-position winning"
                         if len(table_dict[team_name].form_list) >= 5:
                             table_dict[team_name].form_list.pop(0)
-                        table_dict[team_name].form_list.append(
-                            FormItem(character="W", css_class="form-win")
-                        )
+                        table_dict[team_name].form_list.append(FormItem(character="W", css_class="form-win"))
                     case TeamStatus.losing:
                         table_dict[team_name].css_class = "live-position losing"
                         if len(table_dict[team_name].form_list) >= 5:
                             table_dict[team_name].form_list.pop(0)
-                        table_dict[team_name].form_list.append(
-                            FormItem(character="L", css_class="form-loss")
-                        )
+                        table_dict[team_name].form_list.append(FormItem(character="L", css_class="form-loss"))
                     case TeamStatus.drawing:
                         table_dict[team_name].css_class = "live-position drawing"
                         if len(table_dict[team_name].form_list) >= 5:
                             table_dict[team_name].form_list.pop(0)
-                        table_dict[team_name].form_list.append(
-                            FormItem(character="D", css_class="form-draw")
-                        )
+                        table_dict[team_name].form_list.append(FormItem(character="D", css_class="form-draw"))
 
-                if (
-                    table_update.match_status.has_started
-                    and not table_update.match_status.has_finished
-                ):
-                    table_dict[team_name].css_class = (
-                        f"{table_dict[team_name].css_class} in-play"
-                    )
+                if table_update.match_status.has_started and not table_update.match_status.has_finished:
+                    table_dict[team_name].css_class = f"{table_dict[team_name].css_class} in-play"
 
                 table_dict[team_name].played_games += table_update.played
                 table_dict[team_name].won += table_update.won
@@ -592,32 +542,20 @@ class Football:
                     logging.debug("Live Table Written")
 
             for table_entry in table_list:
-                logging.debug(
-                    f"Live: {table_entry.position:02} {table_entry.team.short_name:14} {table_entry.points}"
-                )
+                logging.debug(f"Live: {table_entry.position:02} {table_entry.team.short_name:14} {table_entry.points}")
 
-    def update_live_positions(
-        self, table_list: list[LiveTableItem]
-    ) -> list[LiveTableItem]:
+    def update_live_positions(self, table_list: list[LiveTableItem]) -> list[LiveTableItem]:
         # Sort by team name ascending
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.team.display_name.casefold()
-        )
+        table_list = sorted(table_list, key=lambda table_item: table_item.team.display_name.casefold())
 
         # Sort by goals for descending
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.goals_for, reverse=True
-        )
+        table_list = sorted(table_list, key=lambda table_item: table_item.goals_for, reverse=True)
 
         # Sort by goal difference descending
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.goal_difference, reverse=True
-        )
+        table_list = sorted(table_list, key=lambda table_item: table_item.goal_difference, reverse=True)
 
         # Sort by points descending
-        table_list = sorted(
-            table_list, key=lambda table_item: table_item.points, reverse=True
-        )
+        table_list = sorted(table_list, key=lambda table_item: table_item.points, reverse=True)
 
         # Add the new position value
         for position, table_item in enumerate(table_list):

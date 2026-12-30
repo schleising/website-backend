@@ -47,9 +47,7 @@ def send_system_push(
 
     for subscription_data in subscriptions:
         try:
-            subscription_doc = SystemPushSubscriptionDocument.model_validate(
-                subscription_data
-            )
+            subscription_doc = SystemPushSubscriptionDocument.model_validate(subscription_data)
         except ValidationError as ex:
             logging.error("Invalid system push subscription document: %s", ex)
             continue
@@ -93,9 +91,7 @@ def send_system_push(
                     status_codes.codes.not_found,
                     status_codes.codes.gone,
                 ]:
-                    logging.error(
-                        "System subscription is no longer valid, removing from database"
-                    )
+                    logging.error("System subscription is no longer valid, removing from database")
                     system_push_subscriptions.delete_one(
                         {
                             "$or": [

@@ -45,9 +45,7 @@ def _drop_index_if_present(collection: Collection[dict[str, object]], index_name
         collection.drop_index(index_name)
         logging.info(f"Dropped index {index_name} on {collection.full_name}")
     except OperationFailure as ex:
-        logging.warning(
-            f"Failed to drop index {index_name} on {collection.full_name}: {ex}"
-        )
+        logging.warning(f"Failed to drop index {index_name} on {collection.full_name}: {ex}")
 
 
 def _ensure_index(
@@ -75,16 +73,14 @@ def _ensure_index(
 
         if partial_filter_expression != existing_partial:
             logging.info(
-                "Index %s.%s matches keys %s but partialFilterExpression differs; "
-                "requested ensure skipped",
+                "Index %s.%s matches keys %s but partialFilterExpression differs; requested ensure skipped",
                 collection.full_name,
                 index_name,
                 keys,
             )
         elif unique and not existing_unique:
             logging.warning(
-                "Index %s.%s matches keys %s but is not unique; requested unique "
-                "index ensure skipped",
+                "Index %s.%s matches keys %s but is not unique; requested unique index ensure skipped",
                 collection.full_name,
                 index_name,
                 keys,
@@ -101,9 +97,7 @@ def _ensure_index(
     except OperationFailure as ex:
         # If an equivalent index already exists under another name, keep startup non-fatal.
         if ex.code in (85, 86):
-            logging.warning(
-                f"Skipping create_index for {collection.full_name} on {keys}: {ex}"
-            )
+            logging.warning(f"Skipping create_index for {collection.full_name} on {keys}: {ex}")
             return
 
         raise
@@ -147,9 +141,7 @@ def _text_index_satisfies_request(
     if isinstance(weights, dict) and len(weights) > 0:
         return index_meta.get("weights") == weights
 
-    expected_fields = {
-        field for field, index_type in keys if str(index_type).lower() == "text"
-    }
+    expected_fields = {field for field, index_type in keys if str(index_type).lower() == "text"}
     existing_weights = index_meta.get("weights")
     if not isinstance(existing_weights, dict):
         return False
@@ -456,13 +448,9 @@ def run_manual_legacy_index_cleanup() -> None:
 
             try:
                 collection.drop_index(index_name)
-                logging.info(
-                    f"Dropped legacy index {index_name} on {db_name}.{collection_name}"
-                )
+                logging.info(f"Dropped legacy index {index_name} on {db_name}.{collection_name}")
             except Exception as ex:
-                logging.error(
-                    f"Failed to drop index {index_name} on {db_name}.{collection_name}: {ex}"
-                )
+                logging.error(f"Failed to drop index {index_name} on {db_name}.{collection_name}: {ex}")
 
     _drop_known_indexes(
         "web_database",

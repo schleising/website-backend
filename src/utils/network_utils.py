@@ -95,11 +95,7 @@ class LivePollPeriodTracker:
         poll_at = next_poll_at
         if poll_at is not None:
             poll_at = self._aware(poll_at)
-        should_be_active = in_play or (
-            upcoming
-            and poll_at is not None
-            and poll_at <= now + FOOTBALL_API_MIN_INTERVAL
-        )
+        should_be_active = in_play or (upcoming and poll_at is not None and poll_at <= now + FOOTBALL_API_MIN_INTERVAL)
         if should_be_active:
             if not self._active:
                 log_live_poll_period_started(self.competition)
@@ -125,10 +121,7 @@ class FootballApiRateLimiter:
         with cls._lock:
             now = time.monotonic()
             if cls._last_request_monotonic is not None:
-                wait_seconds = (
-                    FOOTBALL_API_MIN_INTERVAL.total_seconds()
-                    - (now - cls._last_request_monotonic)
-                )
+                wait_seconds = FOOTBALL_API_MIN_INTERVAL.total_seconds() - (now - cls._last_request_monotonic)
                 if wait_seconds > 0:
                     log_football_api_traffic(
                         "Football API rate limit: waiting %.2fs before GET %s",
@@ -200,7 +193,7 @@ def parse_retry_after(headers: Mapping[str, str]) -> int | None:
         return None
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 

@@ -160,33 +160,21 @@ def _blip_corrections(incoming: Match, stabilized: Match) -> list[str]:
     corrections: list[str] = []
 
     if incoming.status != stabilized.status:
-        corrections.append(
-            f"status {incoming.status.value}->{stabilized.status.value}"
-        )
+        corrections.append(f"status {incoming.status.value}->{stabilized.status.value}")
 
     incoming_score = incoming.score.full_time
     stabilized_score = stabilized.score.full_time
-    if (
-        incoming_score.home != stabilized_score.home
-        or incoming_score.away != stabilized_score.away
-    ):
-        corrections.append(
-            "score "
-            f"{_format_score(incoming_score)}->{_format_score(stabilized_score)}"
-        )
+    if incoming_score.home != stabilized_score.home or incoming_score.away != stabilized_score.away:
+        corrections.append(f"score {_format_score(incoming_score)}->{_format_score(stabilized_score)}")
 
     if incoming.score.duration != stabilized.score.duration:
-        corrections.append(
-            f"duration {incoming.score.duration}->{stabilized.score.duration}"
-        )
+        corrections.append(f"duration {incoming.score.duration}->{stabilized.score.duration}")
 
     if incoming.minute != stabilized.minute and stabilized.minute is not None:
         if incoming.minute is None:
             corrections.append(f"minute kept at {stabilized.minute}")
         else:
-            corrections.append(
-                f"minute {incoming.minute}->{stabilized.minute}"
-            )
+            corrections.append(f"minute {incoming.minute}->{stabilized.minute}")
 
     if (
         stabilized.status == MatchStatus.in_play
@@ -261,7 +249,4 @@ def stabilize_match_updates(
     incoming_matches: list[Match],
     previous_by_id: dict[int, Match],
 ) -> list[Match]:
-    return [
-        stabilize_match_update(previous_by_id.get(match.id), match)
-        for match in incoming_matches
-    ]
+    return [stabilize_match_update(previous_by_id.get(match.id), match) for match in incoming_matches]

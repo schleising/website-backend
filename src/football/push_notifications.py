@@ -18,12 +18,8 @@ if TYPE_CHECKING:
 
 FOOTBALL_WEBAPP_ORIGIN = "https://football.schleising.net"
 FOOTBALL_PUSH_ASSET_VERSION = "1.0.4"
-FOOTBALL_PUSH_DEFAULT_ICON_PATH = (
-    f"/icons/football/webapp/android-chrome-192x192.png?v{FOOTBALL_PUSH_ASSET_VERSION}"
-)
-FOOTBALL_PUSH_BADGE_PATH = (
-    f"/icons/football/badge-192x192.png?v{FOOTBALL_PUSH_ASSET_VERSION}"
-)
+FOOTBALL_PUSH_DEFAULT_ICON_PATH = f"/icons/football/webapp/android-chrome-192x192.png?v{FOOTBALL_PUSH_ASSET_VERSION}"
+FOOTBALL_PUSH_BADGE_PATH = f"/icons/football/badge-192x192.png?v{FOOTBALL_PUSH_ASSET_VERSION}"
 
 
 class MatchNotification(BaseModel):
@@ -51,9 +47,7 @@ def send_push_notification(
     page_url: str = "https://www.schleising.net/football/",
     webapp_url: str = f"{FOOTBALL_WEBAPP_ORIGIN}/",
 ) -> None:
-    valid_team_ids = sorted(
-        {team_id for team_id in team_ids if isinstance(team_id, int) and team_id > 0}
-    )
+    valid_team_ids = sorted({team_id for team_id in team_ids if isinstance(team_id, int) and team_id > 0})
     if len(valid_team_ids) == 0:
         logging.debug("Skipping notification because no team IDs were provided")
         return
@@ -126,9 +120,7 @@ def send_push_notification(
                     status_codes.codes.not_found,
                     status_codes.codes.gone,
                 ]:
-                    logging.error(
-                        "Subscription is no longer valid, removing from database"
-                    )
+                    logging.error("Subscription is no longer valid, removing from database")
                     football_push.delete_one(
                         {
                             "$or": [
@@ -176,9 +168,9 @@ def compare_match_states_and_notify(
         notification = MatchNotification(
             title=title,
             message=(
-                f'{home_label} '
-                f'{current_match.score.full_time.home if current_match.score.full_time.home is not None else "0"} - '
-                f'{current_match.score.full_time.away if current_match.score.full_time.away is not None else "0"} '
+                f"{home_label} "
+                f"{current_match.score.full_time.home if current_match.score.full_time.home is not None else '0'} - "
+                f"{current_match.score.full_time.away if current_match.score.full_time.away is not None else '0'} "
                 f"{away_label}"
             ),
         )
