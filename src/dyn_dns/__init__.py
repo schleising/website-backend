@@ -62,21 +62,24 @@ else:
     logging.error("Failed to get the collection from the database.")
     dyn_dns_details = None
 
-if dyn_dns_details is None:
-    CLOUDFLARE_DNS_UPDATE_URL = None
-    CLOUDFLARE_HEADERS = None
-else:
+_cloudflare_dns_update_url: str | None = None
+_cloudflare_headers: dict[str, str] | None = None
+
+if dyn_dns_details is not None:
     # Set the cloudflare URL to update the DNS record
-    CLOUDFLARE_DNS_UPDATE_URL = (
+    _cloudflare_dns_update_url = (
         f"{dyn_dns_details.cloudflare_api_base_url}/zones/"
         f"{dyn_dns_details.cloudflare_zone_id}/dns_records/{dyn_dns_details.cloudflare_dns_record_id}"
     )
 
     # Set the headers to include the api key
-    CLOUDFLARE_HEADERS = {
+    _cloudflare_headers = {
         "Content-Type": "application/json",
         "Authorization": f"bearer {dyn_dns_details.cloudflare_api_token}",
     }
+
+CLOUDFLARE_DNS_UPDATE_URL = _cloudflare_dns_update_url
+CLOUDFLARE_HEADERS = _cloudflare_headers
 
 from .dyn_dns import dyn_dns_loop
 

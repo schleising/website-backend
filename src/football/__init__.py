@@ -33,7 +33,7 @@ def _log_football_api_response(response: requests.Response, *_args, **_kwargs) -
 
     elapsed_ms = response.elapsed.total_seconds() * 1000 if response.elapsed else 0.0
     rate_headers = football_api_rate_limit_headers(response.headers)
-    method = response.request.method if response.request is not None else "GET"
+    method = response.request.method
 
     log_football_api_traffic(
         "Football API %s %s -> %s (%.0f ms) rate=%s",

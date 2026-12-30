@@ -43,7 +43,7 @@ def _cached_successful_hostname_resolution(
     seen_addresses: set[str] = set()
 
     for _family, _socktype, _proto, _canonname, sockaddr in address_info:
-        if not isinstance(sockaddr, tuple) or len(sockaddr) == 0:
+        if len(sockaddr) == 0:
             continue
 
         host_value = str(sockaddr[0]).strip()

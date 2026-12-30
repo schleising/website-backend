@@ -209,6 +209,10 @@ class DynDns:
         # Log the new external IP
         logging.info(f"Updating DNS record to {new_external_ip}.")
 
+        if CLOUDFLARE_DNS_UPDATE_URL is None or CLOUDFLARE_HEADERS is None:
+            logging.error("Cloudflare DNS update configuration is unavailable.")
+            return False
+
         # Send the request to update the DNS record
         try:
             response = requests.request(

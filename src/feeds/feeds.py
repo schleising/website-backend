@@ -506,8 +506,7 @@ class Feeds:
             )
             self._article_image_scrape_thread = thread_to_start
 
-        if thread_to_start is not None:
-            thread_to_start.start()
+        thread_to_start.start()
 
     def _run_article_image_scrape_worker(self) -> None:
         """Process queued article image scrape jobs sequentially."""
@@ -1789,7 +1788,7 @@ def _extract_meta_attributes(meta_tag: str) -> dict[str, str]:
 def extract_meta_image_url(page_html: str, article_url: str) -> str | None:
     """Extract the first valid og/twitter image candidate from article HTML."""
 
-    if not isinstance(page_html, str) or page_html.strip() == "":
+    if page_html.strip() == "":
         return None
 
     for meta_match in META_TAG_RE.finditer(page_html):

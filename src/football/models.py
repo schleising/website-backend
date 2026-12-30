@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, assert_never
 
 from pydantic import (
     AliasChoices,
@@ -157,7 +157,7 @@ class MatchStatus(StrEnum):
             case self.cancelled:
                 return "Cancelled"
             case _:
-                return "Error"
+                assert_never(self)
 
     @property
     def has_started(self) -> bool:

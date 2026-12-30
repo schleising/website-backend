@@ -85,7 +85,7 @@ class _FakeFeedArticlesCollection:
         inserted.update(cast(dict[str, Any], update.get("$set", {})))
         inserted["_id"] = ObjectId()
         self.docs.append(inserted)
-        return _FakeUpdateResult(upserted_id=cast(ObjectId, inserted["_id"]))
+        return _FakeUpdateResult(upserted_id=inserted["_id"])
 
 
 class FeedArticleDeduplicationTests(unittest.TestCase):
