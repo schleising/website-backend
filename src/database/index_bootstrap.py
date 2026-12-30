@@ -51,7 +51,7 @@ def _drop_index_if_present(collection: Collection[dict[str, object]], index_name
 
 
 def _ensure_index(
-    collection: Collection,
+    collection: Collection[dict[str, object]],
     keys: list[tuple[str, int]],
     *,
     unique: bool = False,
@@ -158,7 +158,7 @@ def _text_index_satisfies_request(
 
 
 def _ensure_text_index(
-    collection: Collection,
+    collection: Collection[dict[str, object]],
     keys: list[tuple[str, str]],
     *,
     default_language: str = "english",

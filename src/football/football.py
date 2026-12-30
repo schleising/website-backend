@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
 from enum import Enum, auto
@@ -172,7 +173,7 @@ class Football:
             timedelta(days=1),
         )
 
-    def _schedule_daily_retry(self, task_name: str, callback) -> None:
+    def _schedule_daily_retry(self, task_name: str, callback: Callable[[], None]) -> None:
         failure = get_last_football_api_failure()
         retry_after = failure.retry_after if failure else None
         self.daily_retry.schedule(task_name, callback, retry_after)

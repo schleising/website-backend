@@ -10,7 +10,7 @@ _MAX_SLEEP_SECONDS = 1.0
 @dataclass
 class Task:
     time: datetime
-    function: Callable
+    function: Callable[[], None]
     interval: timedelta | None = None
 
 class TaskScheduler:
@@ -25,14 +25,16 @@ class TaskScheduler:
             utc_time = datetime.now(UTC)
         return utc_time
 
-    def schedule_task(self, time: datetime, function: Callable, interval: timedelta | None = None) -> bool:
+    def schedule_task(
+        self, time: datetime, function: Callable[[], None], interval: timedelta | None = None
+    ) -> bool:
         utc_time = self._utc_task_time(time)
         self.task_list.append(Task(utc_time, function, interval))
         logging.debug('Task added')
         return True
 
     def schedule_earlier_task(
-        self, time: datetime, function: Callable, interval: timedelta | None = None
+        self, time: datetime, function: Callable[[], None], interval: timedelta | None = None
     ) -> bool:
         """Schedule a task, keeping at most one pending task per callback.
 

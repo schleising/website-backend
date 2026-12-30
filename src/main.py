@@ -4,6 +4,7 @@ from signal import SIGINT, SIGTERM, Signals, signal
 from threading import Event
 from time import sleep
 from types import FrameType
+from typing import Any
 
 from database.index_bootstrap import ensure_backend_indexes
 from dyn_dns import dyn_dns_loop
@@ -39,7 +40,7 @@ def terminate(signal: int, _: FrameType | None) -> None:
 
 if __name__ == "__main__":
     # Initialise an empty futures array
-    futures: list[Future] = []
+    futures: list[Future[Any]] = []
 
     # Event to terminate threads
     terminate_event = Event()

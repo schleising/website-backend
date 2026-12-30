@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import TypeVar
@@ -140,7 +140,7 @@ class WorldCup:
             timedelta(days=1),
         )
 
-    def _schedule_daily_retry(self, task_name: str, callback) -> None:
+    def _schedule_daily_retry(self, task_name: str, callback: Callable[[], None]) -> None:
         failure = get_last_football_api_failure()
         retry_after = failure.retry_after if failure else None
         self.daily_retry.schedule(task_name, callback, retry_after)

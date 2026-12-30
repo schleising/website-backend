@@ -2,6 +2,7 @@ import atexit
 import logging
 import sys
 from pathlib import Path
+from typing import Any
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -27,7 +28,9 @@ WC_DATABASE = "wc_database"
 WEB_DATABASE = "web_database"
 
 
-def _log_football_api_response(response: requests.Response, *_args, **_kwargs) -> requests.Response:
+def _log_football_api_response(
+    response: requests.Response, *_args: Any, **_kwargs: Any
+) -> requests.Response:
     if FOOTBALL_DATA_API_HOST not in response.url:
         return response
 

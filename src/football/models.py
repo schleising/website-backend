@@ -196,7 +196,7 @@ class Filters(BaseModel):
 
     @field_validator("season", mode="before")
     @classmethod
-    def _coerce_season(cls, value) -> str:
+    def _coerce_season(cls, value: Any) -> str:
         return str(value)
 
 
@@ -228,7 +228,7 @@ class Team(BaseModel):
 
     @field_validator("short_name", mode="before")
     @classmethod
-    def _coerce_short_name(cls, value) -> ShortName | str | None:
+    def _coerce_short_name(cls, value: Any) -> ShortName | str | None:
         if value is None:
             return None
 
@@ -524,7 +524,7 @@ class PushSubscriptionDocument(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def normalise_legacy_shape(cls, data):
+    def normalise_legacy_shape(cls, data: Any) -> Any:
         if not isinstance(data, dict):
             return data
 

@@ -1,7 +1,7 @@
 import logging
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -13,6 +13,8 @@ from requests.exceptions import (
     Timeout,
     TooManyRedirects,
 )
+
+from task_scheduler.task_scheduler import TaskScheduler
 
 FOOTBALL_DATA_API_HOST = "api.football-data.org"
 FOOTBALL_DATA_HOST = "football-data.org"
@@ -32,7 +34,7 @@ class FootballApiFailure:
 _last_football_api_failure: FootballApiFailure | None = None
 
 
-def log_football_api_traffic(message: str, *args) -> None:
+def log_football_api_traffic(message: str, *args: object) -> None:
     """Log routine football-data.org traffic when FOOTBALL_API_REQUEST_LOGGING is enabled."""
     if FOOTBALL_API_REQUEST_LOGGING:
         logging.info(message, *args)
@@ -140,7 +142,7 @@ class FootballApiRateLimiter:
 class DailyApiRetryScheduler:
     """Schedule daily football API tasks with exponential backoff until success."""
 
-    def __init__(self, scheduler) -> None:
+    def __init__(self, scheduler: TaskScheduler) -> None:
         self.scheduler = scheduler
         self._retry_scheduled: set[str] = set()
         self._attempts: dict[str, int] = {}
@@ -184,7 +186,7 @@ def is_football_data_url(url: str) -> bool:
     return FOOTBALL_DATA_HOST in url
 
 
-def football_api_rate_limit_headers(headers) -> dict[str, str]:
+def football_api_rate_limit_headers(headers: Mapping[str, str]) -> dict[str, str]:
     return {
         name: value
         for name, value in headers.items()
@@ -192,7 +194,7 @@ def football_api_rate_limit_headers(headers) -> dict[str, str]:
     }
 
 
-def parse_retry_after(headers) -> int | None:
+def parse_retry_after(headers: Mapping[str, str]) -> int | None:
     value = headers.get("Retry-After")
     if value is None:
         return None

@@ -8,6 +8,7 @@ import sys
 import types
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 SRC = Path(__file__).resolve().parents[2]
@@ -40,7 +41,7 @@ is_match_status_regression = _stabilize.is_match_status_regression
 reset_active_blip_tracking = _stabilize.reset_active_blip_tracking
 MatchStatus = _models.MatchStatus
 
-_MATCH_TEMPLATE: dict = {
+_MATCH_TEMPLATE: dict[str, Any] = {
     "area": {"id": 1, "name": "World", "code": "INT", "flag": None},
     "competition": {
         "id": 2000,

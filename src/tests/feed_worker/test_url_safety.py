@@ -6,6 +6,7 @@ import socket
 import sys
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 BACKEND_SRC = Path(__file__).resolve().parents[2]
@@ -70,7 +71,7 @@ class UrlSafetyTests(unittest.TestCase):
         hostname = "flaky.example"
         call_count = 0
 
-        def fake_getaddrinfo(name: str, *args, **kwargs):
+        def fake_getaddrinfo(name: str, *args: Any, **kwargs: Any) -> list[Any]:
             nonlocal call_count
             call_count += 1
             if call_count <= 2:
@@ -95,7 +96,7 @@ class UrlSafetyTests(unittest.TestCase):
     def test_successful_dns_lookups_are_cached(self) -> None:
         call_count = 0
 
-        def fake_getaddrinfo(name: str, *args, **kwargs):
+        def fake_getaddrinfo(name: str, *args: Any, **kwargs: Any) -> list[Any]:
             nonlocal call_count
             call_count += 1
             return [

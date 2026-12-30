@@ -1,3 +1,5 @@
+from typing import Any
+
 from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.database import Database
@@ -12,9 +14,9 @@ class BackendDatabase:
 
             self.client = MongoClient(serverName, 27017)
 
-            self.current_db: Database | None = None
+            self.current_db: Database[dict[str, Any]] | None = None
 
-    def set_database(self, db_name: str) -> Database | None:
+    def set_database(self, db_name: str) -> Database[dict[str, Any]] | None:
         """Set the database within the Mongo instance
 
         Args:
@@ -27,11 +29,13 @@ class BackendDatabase:
 
         return self.current_db
 
-    def get_database(self, db_name: str) -> Database:
+    def get_database(self, db_name: str) -> Database[dict[str, Any]]:
         """Return a database handle without changing ``current_db``."""
         return self.client[db_name]
 
-    def get_collection(self, collection_name: str, db_name: str | None = None) -> Collection | None:
+    def get_collection(
+        self, collection_name: str, db_name: str | None = None
+    ) -> Collection[dict[str, Any]] | None:
         """Gets a collection object given the name of the collection and, optionally, the name of the database
 
         Args:
