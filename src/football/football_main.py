@@ -5,6 +5,7 @@ import logging
 
 from task_scheduler import TaskScheduler
 from utils.network_utils import DailyApiRetryScheduler, FOOTBALL_API_MIN_INTERVAL
+from utils.periodic import periodic_updates_enabled
 
 from . import Football
 
@@ -48,6 +49,10 @@ def schedule_football_bootstrap(
 
 def football_loop(terminate_event: Event, log_level: int) -> None:
     logging.basicConfig(format='Football: %(asctime)s - %(levelname)s - %(message)s', level=log_level)
+
+    if not periodic_updates_enabled():
+        logging.info("Periodic updates disabled; football loop exiting")
+        return
 
     scheduler = TaskScheduler()
     daily_retry = DailyApiRetryScheduler(scheduler)

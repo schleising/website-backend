@@ -9,6 +9,7 @@ from football import football_loop
 from dyn_dns import dyn_dns_loop
 from feeds.feeds_main import feeds_loop
 from database.index_bootstrap import ensure_backend_indexes
+from utils.periodic import periodic_updates_enabled
 
 
 def terminate(signal: int, _: FrameType | None) -> None:
@@ -45,8 +46,12 @@ if __name__ == "__main__":
 
     # Initialise logging
     log_level = logging.INFO
+    # force=True: importing dyn_dns installs a root handler first, which
+    # would otherwise make this a no-op and suppress INFO logging.
     logging.basicConfig(
-        format="Backend: %(asctime)s - %(levelname)s - %(message)s", level=log_level
+        format="Backend: %(asctime)s - %(levelname)s - %(message)s",
+        level=log_level,
+        force=True,
     )
 
     # Handle SIGTERM and SIGINT
@@ -58,6 +63,14 @@ if __name__ == "__main__":
 
     # Ensure required indexes exist before worker loops start.
     ensure_backend_indexes()
+
+    if not periodic_updates_enabled():
+        # Test environments: keep the process up (so signals still work)
+        # but do not start any loop that polls external APIs.
+        logging.info("Periodic updates disabled; backend idling")
+        terminate_event.wait()
+        logging.info("Threads Exited")
+        raise SystemExit(0)
 
     # Submit the futures
     with ThreadPoolExecutor() as executor:

@@ -9,6 +9,7 @@ import requests
 
 from task_scheduler import TaskScheduler
 from system_push import send_system_push
+from utils.periodic import periodic_updates_enabled
 
 from . import (
     SYNOLOGY_API_BASE_URL,
@@ -294,6 +295,10 @@ def dyn_dns_loop(terminate_event: Event, log_level: int) -> None:
     logging.basicConfig(
         format="Dyn DNS: %(asctime)s - %(levelname)s - %(message)s", level=log_level
     )
+
+    if not periodic_updates_enabled():
+        logging.info("Periodic updates disabled; dyn DNS loop exiting")
+        return
 
     # Create a task scheduler
     scheduler = TaskScheduler()
