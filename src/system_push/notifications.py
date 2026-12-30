@@ -4,7 +4,7 @@ import json
 import logging
 
 from pydantic import ValidationError
-from pywebpush import WebPushException, webpush
+from pywebpush import WebPushException, webpush  # pyright: ignore[reportMissingTypeStubs]  # no stubs published
 from requests import status_codes
 
 from . import system_push_subscriptions

@@ -85,7 +85,7 @@ class SystemPushNotificationsTests(unittest.TestCase):
         self.assertEqual(webpush_mock.call_count, 2)
 
     def test_send_system_push_removes_gone_subscriptions(self) -> None:
-        from pywebpush import WebPushException
+        from pywebpush import WebPushException  # pyright: ignore[reportMissingTypeStubs]  # no stubs published
 
         self.collection.find.return_value = [
             {

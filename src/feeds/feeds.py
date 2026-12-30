@@ -14,7 +14,7 @@ from time import mktime, monotonic, sleep
 from typing import Any
 from urllib.parse import urljoin, urlparse, urlunparse
 
-import feedparser
+import feedparser  # pyright: ignore[reportMissingTypeStubs]  # no stubs published
 import requests
 from bson import ObjectId
 from pymongo.errors import (

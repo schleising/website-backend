@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ValidationError
-from pywebpush import WebPushException, webpush
+from pywebpush import WebPushException, webpush  # pyright: ignore[reportMissingTypeStubs]  # no stubs published
 from requests import status_codes
 
 from . import football_push
